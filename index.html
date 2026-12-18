@@ -635,7 +635,30 @@
 
     // طبقة البيانات التجريبية (قابلة للاستبدال لاحقاً بأي API)
     const RideStore = {
-  async getAll() {
+  getAll() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_SAMPLE_DATA));
+      return [...INITIAL_SAMPLE_DATA];
+    }
+    return JSON.parse(raw).sort((a, b) => new Date(b.requestDate) - new Date(a.requestDate));
+  },
+
+  add(request) {
+    const list = this.getAll();
+    const item = {
+      id: Date.now(),
+      pickup: request.pickup,
+      destination: request.destination,
+      passengers: Number(request.passengers),
+      departureTime: request.departureTime,
+      requestDate: new Date().toISOString()
+    };
+    const updated = [item, ...list];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    return item;
+  }
+};
     const { data, error } = await supabaseClient
       .from('ride_requests')
       .select('*')
