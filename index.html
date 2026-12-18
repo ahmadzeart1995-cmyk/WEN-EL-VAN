@@ -862,5 +862,15 @@
     setDepartureOffset(0);
     updateCounts();
   </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://wrddpzjdntlgcnsuaybb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nbfnS_hnVhbxljgEo6Af3g_W4i7nlpv";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
 </body>
 </html>
