@@ -872,5 +872,61 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 </script>
+  <script>
+(async function () {
+  const db = window.supabase.createClient(
+    "https://wrddpzjdntlgcnsuaybb.supabase.co",
+    "sb_publishable_nbfnS_hnVhbxljgEo6Af3g_W4i7nlpv"
+  );
+
+  // حفظ طلب جديد
+  window.saveRideToDatabase = async function (ride) {
+    const { data, error } = await db
+      .from("ride_requests")
+      .insert([{
+        from_area: ride.from_area,
+        to_area: ride.to_area,
+        people: Number(ride.people),
+        departure: ride.departure,
+        status: "new"
+      }])
+      .select();
+
+    if (error) {
+      alert("فشل إرسال الطلب: " + error.message);
+      return null;
+    }
+
+    return data[0];
+  };
+
+  // جلب الطلبات للسائق
+  window.loadDriverRequests = async function () {
+    const { data, error } = await db
+      .from("ride_requests")
+      .select("*")
+      .eq("status", "new")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error(error);
+      return [];
+    }
+
+    return data;
+  };
+
+  // تحديث الطلبات كل 5 ثوانٍ
+  window.startDriverUpdates = function (callback) {
+    async function update() {
+      const rides = await window.loadDriverRequests();
+      callback(rides);
+    }
+
+    update();
+    return setInterval(update, 5000);
+  };
+})();
+</script>
 </body>
 </html>
