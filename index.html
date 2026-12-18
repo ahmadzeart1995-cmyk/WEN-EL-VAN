@@ -787,12 +787,15 @@
     });
 
     // تحديث العداد في الأزرار
-    function updateCounts() {
-      const total = RideStore.getAll().length;
-      document.getElementById('top-count').textContent = total;
-      document.getElementById('bottom-count').textContent = total;
-      return total;
-    }
+    fasync function updateCounts() {
+  const rides = await RideStore.getAll();
+  const total = rides.length;
+
+  document.getElementById('top-count').textContent = total;
+  document.getElementById('bottom-count').textContent = total;
+
+  return total;
+}
 
     // إرسال طلب الراكب
     const passengerForm = document.getElementById('passenger-form');
