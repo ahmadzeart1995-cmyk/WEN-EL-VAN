@@ -635,14 +635,48 @@
 
     // طبقة البيانات التجريبية (قابلة للاستبدال لاحقاً بأي API)
     const RideStore = {
-      getAll() {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_SAMPLE_DATA));
-          return [...INITIAL_SAMPLE_DATA];
-        }
-        return JSON.parse(raw).sort((a, b) => new Date(b.requestDate) - new Date(a.requestDate));
-      },
+  async getAll() {
+    const { data, error } = await supabaseClient
+      .from('ride_requests')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error(error);
+      return [];
+    }
+
+    return data.map(row => ({
+      id: row.id,
+      pickup: row.from_area,
+      destination: row.to_area,
+      passengers: row.people,
+      departureTime: row.departure,
+      requestDate: row.created_at
+    }));
+  },
+
+  async add(request) {
+    const { data, error } = await supabaseClient
+      .from('ride_requests')
+      .insert([{
+        from_area: request.pickup,
+        to_area: request.destination,
+        people: Number(request.passengers),
+        departure: request.departureTime,
+        status: 'new'
+      }])
+      .select()
+      .single();
+
+    if (error) {
+      alert('خطأ بإرسال الطلب: ' + error.message);
+      return null;
+    }
+
+    return data;
+  }
+};
 
       add(request) {
         const list = this.getAll();
