@@ -801,7 +801,25 @@
     const passengerForm = document.getElementById('passenger-form');
     const successBanner = document.getElementById('success-banner');
 
-    passengerForm.addEventListener('submit', (e) => {
+  passengerForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const item = await RideStore.add({
+    pickup: document.getElementById('pickup-select').value,
+    destination: document.getElementById('destination-select').value,
+    passengers: passengersInput.value,
+    departureTime: document.getElementById('departure-input').value
+  });
+
+  if (!item) return;
+
+  await updateCounts();
+  successBanner.style.display = 'block';
+
+  setTimeout(() => {
+    successBanner.style.display = 'none';
+  }, 4000);
+});
       e.preventDefault();
 
       RideStore.add({
