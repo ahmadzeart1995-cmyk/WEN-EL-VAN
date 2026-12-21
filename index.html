@@ -1,1010 +1,311 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1d4ed8" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>WEN EL VAN | وين الفان</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-
-  <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e40af;
-      --primary-light: #eff6ff;
-      --primary-border: #bfdbfe;
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --success-bg: #dcfce7;
-      --success-text: #166534;
-      --success-border: #bbf7d0;
-      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-      --radius: 16px;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      font-family: 'Cairo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background-color: var(--bg);
-      color: var(--text-main);
-      min-height: 100vh;
-      padding-bottom: 86px;
-    }
-
-    /* الرأس */
-    .app-header {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #ffffff;
-      padding: 16px;
-      box-shadow: 0 4px 16px rgba(29, 78, 216, 0.25);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .header-inner {
-      max-width: 540px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 1.12rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    .brand-subtitle {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      color: #dbeafe;
-      font-weight: 600;
-    }
-
-    .route-badge {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    /* الحاوية الرئيسية */
-    .container {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    /* أزرار التنقل العلوية */
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--surface);
-      padding: 6px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 700;
-      min-height: 48px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
-    }
-
-    .count-pill {
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .tab-btn.active .count-pill {
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-    }
-
-    /* البطاقات */
-    .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 20px 16px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-
-    .section-title {
-      margin: 0 0 4px;
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .section-subtitle {
-      margin: 0 0 18px;
-      font-size: 0.86rem;
-      color: var(--text-muted);
-    }
-
-    /* حقول الإدخال */
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .form-control {
-      width: 100%;
-      min-height: 50px;
-      padding: 12px 14px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-main);
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      outline: none;
-      transition: border-color 0.2s, background-color 0.2s;
-    }
-
-    .form-control:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-    }
-
-    /* عداد الركاب */
-    .stepper {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 6px;
-    }
-
-    .stepper-btn {
-      width: 48px;
-      height: 48px;
-      border: none;
-      border-radius: 10px;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 1.4rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .stepper-btn:active {
-      background: var(--primary-border);
-    }
-
-    .stepper-value {
-      font-size: 1.08rem;
-      font-weight: 800;
-    }
-
-    /* أزرار الوقت السريعة */
-    .quick-times {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .time-chip {
-      border: 1px solid var(--primary-border);
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 8px 12px;
-      min-height: 36px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .time-chip.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    /* زر الإرسال */
-    .btn-submit {
-      width: 100%;
-      min-height: 54px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 1.05rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
-      transition: transform 0.1s ease;
-    }
-
-    .btn-submit:active {
-      transform: scale(0.985);
-    }
-
-    /* رسالة النجاح */
-    .success-banner {
-      display: none;
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--success-bg);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    /* لوحة السائق */
-    .driver-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .btn-refresh {
-      border: 1.5px solid var(--primary);
-      background: #ffffff;
-      color: var(--primary);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 800;
-      padding: 10px 16px;
-      min-height: 44px;
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .btn-refresh:active {
-      background: var(--primary-light);
-    }
-
-    .spin {
-      display: inline-block;
-      animation: spin 0.6s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .requests-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .request-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-right: 5px solid var(--primary);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .request-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px dashed var(--border);
-    }
-
-    .request-route {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
-    .passengers-tag {
-      background: var(--primary-light);
-      color: var(--primary);
-      border: 1px solid var(--primary-border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .request-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .info-box {
-      background: #f8fafc;
-      padding: 8px 10px;
-      border-radius: 10px;
-    }
-
-    .info-label {
-      display: block;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .info-value {
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .empty-box {
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 36px 16px;
-      text-align: center;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* شريط سفلي لهواتف أندرويد */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
-      z-index: 30;
-      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
-    }
-
-    .bottom-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 6px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-    }
-
-    .bottom-btn.active {
-      color: var(--primary);
-      background: var(--primary-light);
-    }
-
-    .bottom-icon {
-      font-size: 1.25rem;
-    }
-
-    @media (min-width: 640px) {
-      .bottom-nav {
-        display: none;
-      }
-      body {
-        padding-bottom: 24px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1d4ed8">
+<title>WEN EL VAN | وين الفان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#1d4ed8;--dark:#1e40af;--light:#eff6ff;--bg:#f1f5f9;--text:#0f172a;--muted:#64748b;--border:#e2e8f0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);padding-bottom:86px}
+button,select,input{font-family:inherit}
+.app-header{background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;padding:16px;position:sticky;top:0;z-index:20}
+.header-inner{max-width:540px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}.brand-icon{width:42px;height:42px;border-radius:12px;background:#ffffff29;border:1px solid #ffffff44;display:grid;place-items:center;font-size:22px}
+.brand-title{margin:0;font-size:1.08rem;font-weight:800}.brand-subtitle{margin:2px 0 0;font-size:.78rem;color:#dbeafe}
+.route-badge{background:#ffffff25;border:1px solid #ffffff44;padding:6px 10px;border-radius:30px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.container{max-width:540px;margin:auto;padding:16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fff;padding:6px;border:1px solid var(--border);border-radius:14px;margin-bottom:16px}
+.tab-btn{border:0;background:transparent;color:var(--muted);font-size:.9rem;font-weight:700;min-height:48px;border-radius:10px;cursor:pointer}
+.tab-btn.active{background:var(--primary);color:#fff}.count-pill{background:var(--light);color:var(--primary);padding:2px 8px;border-radius:20px;font-size:.75rem}.tab-btn.active .count-pill{background:#ffffff35;color:#fff}
+.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 16px}
+.section-title{margin:0 0 4px;font-size:1.15rem;font-weight:800}.section-subtitle{margin:0 0 18px;color:var(--muted);font-size:.85rem}
+.form-group{margin-bottom:16px}.form-label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
+.form-control{width:100%;min-height:50px;padding:12px;border:1.5px solid var(--border);border-radius:12px;background:#f8fafc;font-size:16px;color:var(--text)}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:6px}
+.stepper-btn{width:48px;height:48px;border:0;border-radius:10px;background:var(--light);color:var(--primary);font-size:1.4rem;font-weight:800;cursor:pointer}.stepper-value{font-weight:800}
+.quick-times{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.time-chip{border:1px solid #bfdbfe;background:var(--light);color:var(--dark);padding:8px 12px;border-radius:30px;font-weight:700;cursor:pointer}.time-chip.active{background:var(--primary);color:#fff}
+.btn-submit{width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;font-size:1rem;font-weight:800;cursor:pointer}.btn-submit:disabled{opacity:.6}
+.success-banner{display:none;margin-top:14px;padding:14px;border-radius:12px;background:#dcfce7;color:#166534;text-align:center;font-weight:700}
+.error-banner{display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fee2e2;color:#991b1b;text-align:center;font-weight:700;overflow-wrap:anywhere}
+.driver-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.btn-refresh{border:1px solid var(--primary);background:#fff;color:var(--primary);padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer}
+.requests-list{display:flex;flex-direction:column;gap:12px}.request-card{background:#fff;border:1px solid var(--border);border-right:5px solid var(--primary);border-radius:14px;padding:14px}
+.request-top{display:flex;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px dashed var(--border)}
+.request-route{font-weight:800;color:var(--dark);font-size:.9rem;overflow-wrap:anywhere}.passengers-tag{background:var(--light);color:var(--primary);padding:4px 9px;border-radius:20px;font-size:.8rem;font-weight:800;white-space:nowrap}
+.request-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.info-box{background:#f8fafc;padding:8px 10px;border-radius:10px;overflow-wrap:anywhere}
+.info-label{display:block;font-size:.72rem;color:var(--muted)}.info-value{font-size:.83rem;font-weight:800}
+.empty-box{background:#fff;border:1px dashed var(--border);border-radius:16px;padding:35px 15px;text-align:center;color:var(--muted)}
+.hidden{display:none!important}.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;padding:7px 12px calc(7px + env(safe-area-inset-bottom));z-index:30}
+.bottom-btn{border:0;background:transparent;color:var(--muted);font-weight:700;padding:7px;border-radius:10px;cursor:pointer}.bottom-btn.active{color:var(--primary);background:var(--light)}.bottom-icon{display:block;font-size:1.2rem}
+@media(min-width:640px){.bottom-nav{display:none}body{padding-bottom:20px}}
+</style>
 </head>
 <body>
-
-  <!-- الهيدر -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">🚐</div>
-        <div>
-          <h1 class="brand-title">WEN EL VAN | وين الفان</h1>
-          <p class="brand-subtitle">خدمة الفانات في لبنان</p>
-        </div>
-      </div>
-      <div class="route-badge">جدرا ⟵ كولا</div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- أزرار التبديل -->
-    <div class="tabs" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="passenger" role="tab" aria-selected="true">
-        <span>🙋‍♂️</span>
-        <span>قسم الراكب</span>
-      </button>
-      <button type="button" class="tab-btn" data-tab="driver" role="tab" aria-selected="false">
-        <span>🚐</span>
-        <span>قسم السائق</span>
-        <span class="count-pill" id="top-count">0</span>
-      </button>
-    </div>
-
-    <!-- 1. قسم الراكب -->
-    <section id="passenger-section" class="card">
-      <h2 class="section-title">طلب رحلة فان</h2>
-      <p class="section-subtitle">أدخل تفاصيل رحلتك من جدرا إلى كولا ليراها السائقون فوراً.</p>
-
-      <form id="passenger-form">
-        <div class="form-group">
-          <label class="form-label" for="pickup-select">منطقة الانطلاق</label>
-          <select id="pickup-select" class="form-control" required>
-            <option value="جدرا - الطريق العام">جدرا - الطريق العام</option>
-            <option value="جدرا - مفرق البلدة">جدرا - مفرق البلدة</option>
-            <option value="جدرا - الساحة">جدرا - الساحة</option>
-            <option value="جدرا - قرب البلدية">جدرا - قرب البلدية</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="destination-select">الوجهة</label>
-          <select id="destination-select" class="form-control" required>
-            <option value="كولا">كولا (بيروت)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">عدد الركاب</label>
-          <div class="stepper">
-            <button type="button" class="stepper-btn" id="btn-minus" aria-label="إنقاص عدد الركاب">−</button>
-            <span class="stepper-value" id="passengers-label">1 راكب</span>
-            <button type="button" class="stepper-btn" id="btn-plus" aria-label="زيادة عدد الركاب">+</button>
-          </div>
-          <input type="hidden" id="passengers-input" value="1" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="departure-input">وقت المغادرة</label>
-          <div class="quick-times">
-            <button type="button" class="time-chip active" data-offset="0">الآن</button>
-            <button type="button" class="time-chip" data-offset="15">بعد 15 دقيقة</button>
-            <button type="button" class="time-chip" data-offset="30">بعد 30 دقيقة</button>
-            <button type="button" class="time-chip" data-offset="60">بعد ساعة</button>
-          </div>
-          <input type="time" id="departure-input" class="form-control" required />
-        </div>
-
-        <button type="submit" class="btn-submit">
-          <span>إرسال طلب الفان</span>
-          <span>✓</span>
-        </button>
-
-        <div id="success-banner" class="success-banner" role="status">
-          تم إرسال طلبك بنجاح! يمكنك الآن مشاهدته في لوحة السائق.
-        </div>
-      </form>
-    </section>
-
-    <!-- 2. قسم السائق -->
-    <section id="driver-section" class="hidden">
-      <div class="driver-header">
-        <div>
-          <h2 class="section-title" style="margin-bottom: 2px;">طلبات الركاب الجديدة</h2>
-          <p class="section-subtitle" id="driver-status" style="margin-bottom: 0;">الطلبات الحالية</p>
-        </div>
-        <button type="button" class="btn-refresh" id="refresh-btn">
-          <span id="refresh-icon">🔄</span>
-          <span>تحديث</span>
-        </button>
-      </div>
-
-      <div id="requests-container" class="requests-list"></div>
-    </section>
-  </main>
-
-  <!-- شريط التنقل السفلي للهواتف -->
-  <nav class="bottom-nav" aria-label="التنقل السريع">
-    <button type="button" class="bottom-btn active" data-tab="passenger">
-      <span class="bottom-icon">🙋‍♂️</span>
-      <span>الراكب</span>
-    </button>
-    <button type="button" class="bottom-btn" data-tab="driver">
-      <span class="bottom-icon">🚐</span>
-      <span>السائق (<span id="bottom-count">0</span>)</span>
-    </button>
-  </nav>
-
-  <script>
-    const STORAGE_KEY = 'wen_el_van_sample_requests';
-
-    // بيانات تجريبية أولية
-    const INITIAL_SAMPLE_DATA = [
-      {
-        id: 1,
-        pickup: 'جدرا - الطريق العام',
-        destination: 'كولا',
-        passengers: 2,
-        departureTime: '13:45',
-        requestDate: new Date(Date.now() - 6 * 60000).toISOString()
-      },
-      {
-        id: 2,
-        pickup: 'جدرا - مفرق البلدة',
-        destination: 'كولا',
-        passengers: 1,
-        departureTime: '14:00',
-        requestDate: new Date(Date.now() - 18 * 60000).toISOString()
-      },
-      {
-        id: 3,
-        pickup: 'جدرا - الساحة',
-        destination: 'كولا',
-        passengers: 3,
-        departureTime: '14:30',
-        requestDate: new Date(Date.now() - 35 * 60000).toISOString()
-      }
-    ];
-
-    // طبقة البيانات التجريبية (قابلة للاستبدال لاحقاً بأي API)
-    const RideStore = {
-  getAll() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_SAMPLE_DATA));
-      return [...INITIAL_SAMPLE_DATA];
-    }
-    return JSON.parse(raw).sort((a, b) => new Date(b.requestDate) - new Date(a.requestDate));
-  },
-
-  add(request) {
-    const list = this.getAll();
-    const item = {
-      id: Date.now(),
-      pickup: request.pickup,
-      destination: request.destination,
-      passengers: Number(request.passengers),
-      departureTime: request.departureTime,
-      requestDate: new Date().toISOString()
-    };
-    const updated = [item, ...list];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    return item;
-  }
-};
-    const { data, error } = await supabaseClient
-      .from('ride_requests')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error(error);
-      return [];
-    }
-
-    return data.map(row => ({
-      id: row.id,
-      pickup: row.from_area,
-      destination: row.to_area,
-      passengers: row.people,
-      departureTime: row.departure,
-      requestDate: row.created_at
-    }));
-  },
-
-  async add(request) {
-    const { data, error } = await supabaseClient
-      .from('ride_requests')
-      .insert([{
-        from_area: request.pickup,
-        to_area: request.destination,
-        people: Number(request.passengers),
-        departure: request.departureTime,
-        status: 'new'
-      }])
-      .select()
-      .single();
-
-    if (error) {
-      alert('خطأ بإرسال الطلب: ' + error.message);
-      return null;
-    }
-
-    return data;
-  }
-};
-
-      add(request) {
-        const list = this.getAll();
-        const item = {
-          id: Date.now(),
-          pickup: request.pickup,
-          destination: request.destination,
-          passengers: Number(request.passengers),
-          departureTime: request.departureTime,
-          requestDate: new Date().toISOString()
-        };
-        const updated = [item, ...list];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-        return item;
-      }
-    };
-
-    // أدوات التنسيق
-    function formatPassengers(count) {
-      const n = Number(count);
-      if (n === 1) return 'راكب واحد';
-      if (n === 2) return 'راكبان';
-      if (n >= 3 && n <= 10) return `${n} ركاب`;
-      return `${n} راكباً`;
-    }
-
-    function formatTime12h(timeStr) {
-      if (!timeStr) return '--:--';
-      const [h, m] = timeStr.split(':');
-      let hour = parseInt(h, 10);
-      const period = hour >= 12 ? 'م' : 'ص';
-      hour = hour % 12 || 12;
-      return `${hour}:${m} ${period}`;
-    }
-
-    function formatDateTime(isoStr) {
-      const d = new Date(isoStr);
-      const day = String(d.getDate()).padStart(2, '0');
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const year = d.getFullYear();
-      let hour = d.getHours();
-      const mins = String(d.getMinutes()).padStart(2, '0');
-      const period = hour >= 12 ? 'م' : 'ص';
-      hour = hour % 12 || 12;
-      return `${day}/${month}/${year} • ${hour}:${mins} ${period}`;
-    }
-
-    function setDepartureOffset(minutesOffset) {
-      const target = new Date(Date.now() + minutesOffset * 60000);
-      const hh = String(target.getHours()).padStart(2, '0');
-      const mm = String(target.getMinutes()).padStart(2, '0');
-      document.getElementById('departure-input').value = `${hh}:${mm}`;
-    }
-
-    // التبديل بين قسم الراكب وقسم السائق
-    const passengerSection = document.getElementById('passenger-section');
-    const driverSection = document.getElementById('driver-section');
-    const tabButtons = document.querySelectorAll('[data-tab]');
-
-    function switchTab(tab) {
-      const isPassenger = tab === 'passenger';
-      passengerSection.classList.toggle('hidden', !isPassenger);
-      driverSection.classList.toggle('hidden', isPassenger);
-
-      tabButtons.forEach((btn) => {
-        const active = btn.dataset.tab === tab;
-        btn.classList.toggle('active', active);
-        if (btn.hasAttribute('aria-selected')) {
-          btn.setAttribute('aria-selected', String(active));
-        }
-      });
-
-      if (!isPassenger) {
-        renderDriverDashboard();
-      }
-    }
-
-    tabButtons.forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
-
-    // عداد عدد الركاب
-    const passengersInput = document.getElementById('passengers-input');
-    const passengersLabel = document.getElementById('passengers-label');
-
-    function changePassengers(delta) {
-      const current = parseInt(passengersInput.value, 10);
-      const next = Math.min(14, Math.max(1, current + delta));
-      passengersInput.value = next;
-      passengersLabel.textContent = formatPassengers(next);
-    }
-
-    document.getElementById('btn-minus').addEventListener('click', () => changePassengers(-1));
-    document.getElementById('btn-plus').addEventListener('click', () => changePassengers(1));
-
-    // أزرار الوقت السريعة
-    const timeChips = document.querySelectorAll('.time-chip');
-    timeChips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        timeChips.forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        setDepartureOffset(parseInt(chip.dataset.offset, 10));
-      });
-    });
-
-    document.getElementById('departure-input').addEventListener('input', () => {
-      timeChips.forEach((c) => c.classList.remove('active'));
-    });
-
-    // تحديث العداد في الأزرار
-    fasync function updateCounts() {
-  const rides = await RideStore.getAll();
-  const total = rides.length;
-
-  document.getElementById('top-count').textContent = total;
-  document.getElementById('bottom-count').textContent = total;
-
-  return total;
-}
-
-    // إرسال طلب الراكب
-    const passengerForm = document.getElementById('passenger-form');
-    const successBanner = document.getElementById('success-banner');
-
-  passengerForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const item = await RideStore.add({
-    pickup: document.getElementById('pickup-select').value,
-    destination: document.getElementById('destination-select').value,
-    passengers: passengersInput.value,
-    departureTime: document.getElementById('departure-input').value
-  });
-
-  if (!item) return;
-
-  await updateCounts();
-  successBanner.style.display = 'block';
-
-  setTimeout(() => {
-    successBanner.style.display = 'none';
-  }, 4000);
-});
-      e.preventDefault();
-
-      RideStore.add({
-        pickup: document.getElementById('pickup-select').value,
-        destination: document.getElementById('destination-select').value,
-        passengers: passengersInput.value,
-        departureTime: document.getElementById('departure-input').value
-      });
-
-      updateCounts();
-      successBanner.style.display = 'block';
-
-      setTimeout(() => {
-        successBanner.style.display = 'none';
-      }, 4000);
-    });
-
-    // عرض طلبات السائق
-    const requestsContainer = document.getElementById('requests-container');
-    const driverStatus = document.getElementById('driver-status');
-
-    function createInfoBox(labelText, valueText) {
-      const box = document.createElement('div');
-      box.className = 'info-box';
-
-      const label = document.createElement('span');
-      label.className = 'info-label';
-      label.textContent = labelText;
-
-      const value = document.createElement('span');
-      value.className = 'info-value';
-      value.textContent = valueText;
-
-      box.appendChild(label);
-      box.appendChild(value);
-      return box;
-    }
-
-    function renderDriverDashboard() {
-      const requests = RideStore.getAll();
-      updateCounts();
-      requestsContainer.innerHTML = '';
-
-      if (!requests.length) {
-        driverStatus.textContent = 'لا توجد طلبات حالياً';
-        const empty = document.createElement('div');
-        empty.className = 'empty-box';
-        empty.textContent = 'لا توجد طلبات ركاب جديدة حالياً.';
-        requestsContainer.appendChild(empty);
-        return;
-      }
-
-      driverStatus.textContent = `عدد الطلبات المتوفرة: ${requests.length}`;
-
-      requests.forEach((req) => {
-        const card = document.createElement('article');
-        card.className = 'request-card';
-
-        const top = document.createElement('div');
-        top.className = 'request-top';
-
-        const route = document.createElement('div');
-        route.className = 'request-route';
-        route.textContent = `${req.pickup} ⟵ ${req.destination}`;
-
-        const tag = document.createElement('span');
-        tag.className = 'passengers-tag';
-        tag.textContent = formatPassengers(req.passengers);
-
-        top.appendChild(route);
-        top.appendChild(tag);
-
-        const grid = document.createElement('div');
-        grid.className = 'request-grid';
-        grid.appendChild(createInfoBox('نقطة الانطلاق', req.pickup));
-        grid.appendChild(createInfoBox('الوجهة', req.destination));
-        grid.appendChild(createInfoBox('وقت المغادرة', formatTime12h(req.departureTime)));
-        grid.appendChild(createInfoBox('تاريخ الطلب', formatDateTime(req.requestDate)));
-
-        card.appendChild(top);
-        card.appendChild(grid);
-        requestsContainer.appendChild(card);
-      });
-    }
-
-    // زر التحديث في لوحة السائق
-    document.getElementById('refresh-btn').addEventListener('click', () => {
-      const icon = document.getElementById('refresh-icon');
-      icon.classList.add('spin');
-      renderDriverDashboard();
-      setTimeout(() => icon.classList.remove('spin'), 400);
-    });
-
-    // التشغيل الأولي
-    setDepartureOffset(0);
-    updateCounts();
-  </script>
+<header class="app-header">
+ <div class="header-inner">
+  <div class="brand"><div class="brand-icon">🚐</div><div><h1 class="brand-title">WEN EL VAN | وين الفان</h1><p class="brand-subtitle">خدمة الفانات في لبنان</p></div></div>
+  <div class="route-badge">جدرا ⟵ كولا</div>
+ </div>
+</header>
+<main class="container">
+ <div class="tabs" role="tablist">
+  <button type="button" class="tab-btn active" data-tab="passenger" role="tab" aria-selected="true">🙋‍♂️ قسم الراكب</button>
+  <button type="button" class="tab-btn" data-tab="driver" role="tab" aria-selected="false">🚐 قسم السائق <span class="count-pill" id="top-count">0</span></button>
+ </div>
+ <section id="passenger-section" class="card">
+  <h2 class="section-title">طلب رحلة فان</h2>
+  <p class="section-subtitle">أدخل تفاصيل رحلتك من جدرا إلى كولا ليراها السائقون فوراً.</p>
+  <form id="passenger-form">
+   <div class="form-group"><label class="form-label" for="pickup-select">منطقة الانطلاق</label>
+    <select id="pickup-select" class="form-control" required>
+     <option value="جدرا - الطريق العام">جدرا - الطريق العام</option><option value="جدرا - مفرق البلدة">جدرا - مفرق البلدة</option><option value="جدرا - الساحة">جدرا - الساحة</option><option value="جدرا - قرب البلدية">جدرا - قرب البلدية</option>
+    </select>
+   </div>
+   <div class="form-group"><label class="form-label" for="destination-select">الوجهة</label><select id="destination-select" class="form-control" required><option value="كولا">كولا (بيروت)</option></select></div>
+   <div class="form-group"><label class="form-label">عدد الركاب</label>
+    <div class="stepper"><button type="button" class="stepper-btn" id="btn-minus" aria-label="إنقاص">−</button><span class="stepper-value" id="passengers-label">راكب واحد</span><button type="button" class="stepper-btn" id="btn-plus" aria-label="زيادة">+</button></div>
+    <input type="hidden" id="passengers-input" value="1">
+   </div>
+   <div class="form-group"><label class="form-label" for="departure-input">وقت المغادرة</label>
+    <div class="quick-times"><button type="button" class="time-chip active" data-offset="0">الآن</button><button type="button" class="time-chip" data-offset="15">بعد 15 دقيقة</button><button type="button" class="time-chip" data-offset="30">بعد 30 دقيقة</button><button type="button" class="time-chip" data-offset="60">بعد ساعة</button></div>
+    <input type="time" id="departure-input" class="form-control" required>
+   </div>
+   <button type="submit" class="btn-submit" id="submit-btn">إرسال طلب الفان ✓</button>
+   <div id="success-banner" class="success-banner" role="status">تم إرسال طلبك بنجاح!</div>
+   <div id="error-banner" class="error-banner" role="alert"></div>
+  </form>
+ </section>
+ <section id="driver-section" class="hidden">
+  <div class="driver-header"><div><h2 class="section-title">طلبات الركاب الجديدة</h2><p class="section-subtitle" id="driver-status" style="margin:0">الطلبات الحالية</p></div><button type="button" class="btn-refresh" id="refresh-btn">🔄 تحديث</button></div>
+  <div id="requests-container" class="requests-list"></div>
+ </section>
+</main>
+<nav class="bottom-nav" aria-label="التنقل السريع">
+ <button type="button" class="bottom-btn active" data-tab="passenger"><span class="bottom-icon">🙋‍♂️</span>الراكب</button>
+ <button type="button" class="bottom-btn" data-tab="driver"><span class="bottom-icon">🚐</span>السائق (<span id="bottom-count">0</span>)</button>
+</nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://wrddpzjdntlgcnsuaybb.supabase.co";
-const SUPABASE_KEY = "sb_publishable_nbfnS_hnVhbxljgEo6Af3g_W4i7nlpv";
+'use strict';
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-</script>
-  <script>
-(async function () {
-  const db = window.supabase.createClient(
-    "https://wrddpzjdntlgcnsuaybb.supabase.co",
-    "sb_publishable_nbfnS_hnVhbxljgEo6Af3g_W4i7nlpv"
+const SUPABASE_URL = 'https://wrddpzjdntlgcnsuaybb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_nbfnS_hnVhbxljgEo6Af3g_W4i7nlpv';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = (id) => document.getElementById(id);
+const passengerSection = $('passenger-section');
+const driverSection = $('driver-section');
+const requestsContainer = $('requests-container');
+const driverStatus = $('driver-status');
+const successBanner = $('success-banner');
+const errorBanner = $('error-banner');
+const submitButton = $('submit-btn');
+const passengersInput = $('passengers-input');
+const passengersLabel = $('passengers-label');
+let refreshTimer = null;
+
+function formatPassengers(count) {
+ const n = Number(count);
+ if (n === 1) return 'راكب واحد';
+ if (n === 2) return 'راكبان';
+ if (n >= 3 && n <= 10) return n + ' ركاب';
+ return n + ' راكباً';
+}
+function formatTime(time) {
+ if (!time) return '--:--';
+ const parts = time.split(':');
+ let hour = Number(parts[0]);
+ const minute = parts[1] || '00';
+ const period = hour >= 12 ? 'م' : 'ص';
+ hour = hour % 12 || 12;
+ return hour + ':' + minute + ' ' + period;
+}
+function formatDate(value) {
+ const date = new Date(value);
+ if (Number.isNaN(date.getTime())) return 'غير معروف';
+ return new Intl.DateTimeFormat('ar-LB', {
+  day:'2-digit', month:'2-digit', year:'numeric',
+  hour:'numeric', minute:'2-digit'
+ }).format(date);
+}
+function setDepartureOffset(minutes) {
+ const date = new Date(Date.now() + minutes * 60000);
+ $('departure-input').value =
+  String(date.getHours()).padStart(2,'0') + ':' +
+  String(date.getMinutes()).padStart(2,'0');
+}
+function updatePassengerLabel() {
+ passengersLabel.textContent = formatPassengers(passengersInput.value);
+}
+function updateCounts(total) {
+ $('top-count').textContent = total;
+ $('bottom-count').textContent = total;
+}
+function switchTab(tab) {
+ const passenger = tab === 'passenger';
+ passengerSection.classList.toggle('hidden', !passenger);
+ driverSection.classList.toggle('hidden', passenger);
+ document.querySelectorAll('[data-tab]').forEach(button => {
+  const active = button.dataset.tab === tab;
+  button.classList.toggle('active', active);
+  if (button.hasAttribute('aria-selected')) button.setAttribute('aria-selected', String(active));
+ });
+ if (passenger && refreshTimer) {
+  clearInterval(refreshTimer);
+  refreshTimer = null;
+ }
+ if (!passenger) {
+  loadDriverRequests();
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(() => {
+   if (!driverSection.classList.contains('hidden')) loadDriverRequests();
+  }, 15000);
+ }
+}
+document.querySelectorAll('[data-tab]').forEach(button => {
+ button.addEventListener('click', () => switchTab(button.dataset.tab));
+});
+
+$('btn-minus').addEventListener('click', () => {
+ passengersInput.value = Math.max(1, Number(passengersInput.value) - 1);
+ updatePassengerLabel();
+});
+$('btn-plus').addEventListener('click', () => {
+ passengersInput.value = Math.min(14, Number(passengersInput.value) + 1);
+ updatePassengerLabel();
+});
+document.querySelectorAll('.time-chip').forEach(chip => {
+ chip.addEventListener('click', () => {
+  document.querySelectorAll('.time-chip').forEach(item => item.classList.remove('active'));
+  chip.classList.add('active');
+  setDepartureOffset(Number(chip.dataset.offset));
+ });
+});
+$('departure-input').addEventListener('input', () => {
+ document.querySelectorAll('.time-chip').forEach(chip => chip.classList.remove('active'));
+});
+
+$('passenger-form').addEventListener('submit', async event => {
+ event.preventDefault();
+ successBanner.style.display = 'none';
+ errorBanner.style.display = 'none';
+ submitButton.disabled = true;
+ submitButton.textContent = 'جارٍ إرسال الطلب...';
+ const ride = {
+  from_area: $('pickup-select').value,
+  to_area: $('destination-select').value,
+  people: Number(passengersInput.value),
+  departure: $('departure-input').value,
+  status: 'new'
+ };
+ try {
+  const { error } = await db.from('ride_requests').insert([ride]);
+  if (error) throw error;
+  successBanner.style.display = 'block';
+  $('passenger-form').reset();
+  passengersInput.value = '1';
+  updatePassengerLabel();
+  setDepartureOffset(0);
+  document.querySelectorAll('.time-chip').forEach((chip, index) => chip.classList.toggle('active', index === 0));
+  await updateDriverCount();
+ } catch (error) {
+  console.error('Supabase insert error:', error);
+  errorBanner.textContent = 'تعذّر إرسال الطلب: ' + (error.message || 'تحقق من الاتصال وحاول مجدداً.');
+  errorBanner.style.display = 'block';
+ } finally {
+  submitButton.disabled = false;
+  submitButton.textContent = 'إرسال طلب الفان ✓';
+ }
+});
+
+function makeInfoBox(label, value) {
+ const box = document.createElement('div');
+ box.className = 'info-box';
+ const title = document.createElement('span');
+ title.className = 'info-label';
+ title.textContent = label;
+ const text = document.createElement('span');
+ text.className = 'info-value';
+ text.textContent = value;
+ box.append(title, text);
+ return box;
+}
+function renderRequests(rows) {
+ requestsContainer.innerHTML = '';
+ updateCounts(rows.length);
+ if (!rows.length) {
+  driverStatus.textContent = 'لا توجد طلبات حالياً';
+  const empty = document.createElement('div');
+  empty.className = 'empty-box';
+  empty.textContent = 'لا توجد طلبات ركاب جديدة حالياً.';
+  requestsContainer.appendChild(empty);
+  return;
+ }
+ driverStatus.textContent = 'عدد الطلبات المتوفرة: ' + rows.length;
+ rows.forEach(req => {
+  const card = document.createElement('article');
+  card.className = 'request-card';
+  const top = document.createElement('div');
+  top.className = 'request-top';
+  const route = document.createElement('div');
+  route.className = 'request-route';
+  route.textContent = req.from_area + ' ⟵ ' + req.to_area;
+  const tag = document.createElement('span');
+  tag.className = 'passengers-tag';
+  tag.textContent = formatPassengers(req.people);
+  top.append(route, tag);
+  const grid = document.createElement('div');
+  grid.className = 'request-grid';
+  grid.append(
+   makeInfoBox('نقطة الانطلاق', req.from_area),
+   makeInfoBox('الوجهة', req.to_area),
+   makeInfoBox('وقت المغادرة', formatTime(req.departure)),
+   makeInfoBox('تاريخ الطلب', formatDate(req.created_at))
   );
+  card.append(top, grid);
+  requestsContainer.appendChild(card);
+ });
+}
+async function loadDriverRequests() {
+ driverStatus.textContent = 'جارٍ تحميل الطلبات...';
+ try {
+  const { data, error } = await db.from('ride_requests')
+   .select('id,from_area,to_area,people,departure,status,created_at')
+   .eq('status', 'new')
+   .order('created_at', { ascending: false });
+  if (error) throw error;
+  renderRequests(data || []);
+ } catch (error) {
+  console.error('Supabase select error:', error);
+  requestsContainer.innerHTML = '';
+  driverStatus.textContent = 'تعذّر تحميل الطلبات';
+  const box = document.createElement('div');
+  box.className = 'empty-box';
+  box.textContent = 'خطأ بالاتصال بقاعدة البيانات: ' + (error.message || 'حاول مجدداً');
+  requestsContainer.appendChild(box);
+ }
+}
+async function updateDriverCount() {
+ try {
+  const { count, error } = await db.from('ride_requests')
+   .select('*', { count:'exact', head:true })
+   .eq('status', 'new');
+  if (error) throw error;
+  updateCounts(count || 0);
+ } catch (error) {
+  console.error('Count error:', error);
+ }
+}
+$('refresh-btn').addEventListener('click', loadDriverRequests);
 
-  // حفظ طلب جديد
-  window.saveRideToDatabase = async function (ride) {
-    const { data, error } = await db
-      .from("ride_requests")
-      .insert([{
-        from_area: ride.from_area,
-        to_area: ride.to_area,
-        people: Number(ride.people),
-        departure: ride.departure,
-        status: "new"
-      }])
-      .select();
-
-    if (error) {
-      alert("فشل إرسال الطلب: " + error.message);
-      return null;
-    }
-
-    return data[0];
-  };
-
-  // جلب الطلبات للسائق
-  window.loadDriverRequests = async function () {
-    const { data, error } = await db
-      .from("ride_requests")
-      .select("*")
-      .eq("status", "new")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      console.error(error);
-      return [];
-    }
-
-    return data;
-  };
-
-  // تحديث الطلبات كل 5 ثوانٍ
-  window.startDriverUpdates = function (callback) {
-    async function update() {
-      const rides = await window.loadDriverRequests();
-      callback(rides);
-    }
-
-    update();
-    return setInterval(update, 5000);
-  };
-})();
+setDepartureOffset(0);
+updatePassengerLabel();
+updateDriverCount();
 </script>
 </body>
 </html>
