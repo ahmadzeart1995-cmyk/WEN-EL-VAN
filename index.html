@@ -94,7 +94,6 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
  <section id="passenger-section" class="card">
   <h2>طلب رحلة فان</h2>
   <p class="subtitle">اختر منطقة الانطلاق والوجهة من الخطوط المتاحة.</p>
-
   <form id="passenger-form">
    <div class="group">
     <label for="pickup-select">منطقة الانطلاق</label>
@@ -102,7 +101,6 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
      <option value="">جارٍ تحميل المناطق...</option>
     </select>
    </div>
-
    <div class="group">
     <label for="destination-select">الوجهة</label>
     <select id="destination-select" class="control" required disabled>
@@ -110,7 +108,6 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
     </select>
     <p class="hint" id="route-hint">اختر الانطلاق لتظهر الوجهات المتاحة.</p>
    </div>
-
    <div class="group">
     <label>📍 موقعك على الخريطة</label>
     <div class="mapbox">
@@ -120,7 +117,6 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
      <div id="map-status" class="mapstatus">لم يتم تحديد الموقع بعد.</div>
     </div>
    </div>
-
    <div class="group">
     <label>عدد الركاب</label>
     <div class="stepper">
@@ -130,7 +126,6 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
     </div>
     <input type="hidden" id="passengers-input" value="1">
    </div>
-
    <div class="group">
     <label for="departure-input">وقت المغادرة</label>
     <div class="times">
@@ -141,12 +136,10 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
     </div>
     <input type="time" id="departure-input" class="control" required>
    </div>
-
    <button type="submit" class="submit" id="submit-btn">إرسال طلب الفان ✓</button>
    <div id="success-banner" class="banner success"></div>
    <div id="error-banner" class="banner error"></div>
   </form>
-
   <div id="my-request" class="request hidden" style="margin-top:15px">
    <strong>طلبك الحالي</strong>
    <div id="my-request-status" class="status"></div>
@@ -185,6 +178,72 @@ const MY_REQUEST_KEY='wen_el_van_my_request';
 let selectedLat=null,selectedLng=null,pickupMarker=null,refreshTimer=null;
 let allRoutes=[];
 let selectedRoute=null;
+
+/* صوت زمور الفان والتنبيه */
+let knownRequestIds=new Set();
+let firstDriverLoad=true;
+let hornAudio=null;
+let notificationPermissionAsked=false;
+
+function enableVanSound(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!hornAudio)hornAudio=new AC();
+  if(hornAudio.state==='suspended')hornAudio.resume();
+ }catch(err){console.log('Audio:',err);}
+}
+
+function playVanHorn(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!hornAudio)hornAudio=new AC();
+  if(hornAudio.state==='suspended')hornAudio.resume();
+
+  const ctx=hornAudio;
+  [0,0.38].forEach(delay=>{
+   const osc=ctx.createOscillator();
+   const gain=ctx.createGain();
+
+   osc.type='sawtooth';
+   osc.frequency.setValueAtTime(390,ctx.currentTime+delay);
+   osc.frequency.setValueAtTime(330,ctx.currentTime+delay+0.13);
+
+   gain.gain.setValueAtTime(0,ctx.currentTime+delay);
+   gain.gain.linearRampToValueAtTime(0.18,ctx.currentTime+delay+0.04);
+   gain.gain.setValueAtTime(0.18,ctx.currentTime+delay+0.20);
+   gain.gain.linearRampToValueAtTime(0,ctx.currentTime+delay+0.30);
+
+   osc.connect(gain);
+   gain.connect(ctx.destination);
+   osc.start(ctx.currentTime+delay);
+   osc.stop(ctx.currentTime+delay+0.31);
+  });
+ }catch(err){console.log('Horn:',err);}
+}
+
+function requestDriverNotifications(){
+ enableVanSound();
+ if(!notificationPermissionAsked && 'Notification' in window){
+  notificationPermissionAsked=true;
+  if(Notification.permission==='default'){
+   Notification.requestPermission().catch(()=>{});
+  }
+ }
+}
+
+function showNewRequestNotification(){
+ if('Notification' in window && Notification.permission==='granted'){
+  try{
+   new Notification('🚐 WEN EL VAN - طلب جديد',{
+    body:'وصل طلب فان جديد! افتح التطبيق لمشاهدة التفاصيل.',
+    icon:'https://cdn-icons-png.flaticon.com/512/3448/3448609.png',
+    tag:'wen-el-van-new-request'
+   });
+  }catch(err){console.log('Notification:',err);}
+ }
+}
 
 const map=L.map('map').setView([33.68,35.45],9);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
@@ -275,7 +334,6 @@ function showSuccess(message){
  $('success-banner').style.display='block';
 }
 
-// تحميل الخطوط من Supabase
 async function loadRoutes(){
  const pickup=$('pickup-select');
  const destination=$('destination-select');
@@ -290,7 +348,6 @@ async function loadRoutes(){
    .order('origin',{ascending:true});
 
   if(error)throw error;
-
   allRoutes=data||[];
 
   if(!allRoutes.length){
@@ -317,11 +374,9 @@ async function loadRoutes(){
  }
 }
 
-// عند اختيار الانطلاق، نعرض الوجهات المرتبطة به فقط
 $('pickup-select').addEventListener('change',()=>{
  const origin=$('pickup-select').value;
  const destination=$('destination-select');
-
  selectedRoute=null;
  destination.innerHTML='<option value="">اختر الوجهة</option>';
 
@@ -375,7 +430,9 @@ function switchTab(tab){
  });
 
  if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}
+
  if(!passenger){
+  requestDriverNotifications();
   loadDriverRequests();
   refreshTimer=setInterval(()=>{
    if(!$('driver-section').classList.contains('hidden'))loadDriverRequests();
@@ -406,7 +463,6 @@ $('departure-input').addEventListener('input',()=>{
  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
 });
 
-// إرسال طلب الراكب
 $('passenger-form').addEventListener('submit',async e=>{
  e.preventDefault();
  $('success-banner').style.display='none';
@@ -470,7 +526,6 @@ $('passenger-form').addEventListener('submit',async e=>{
  }
 });
 
-// عرض حالة طلب الراكب وإلغاء الطلب
 async function loadMyRequest(){
  const id=localStorage.getItem(MY_REQUEST_KEY);
  if(!id){
@@ -532,7 +587,6 @@ $('cancel-my-request').addEventListener('click',async()=>{
  }
 });
 
-// أدوات عرض الطلبات
 function infoBox(label,value){
  const box=document.createElement('div');
  box.className='info';
@@ -549,7 +603,7 @@ function addAction(card,text,className,callback){
  btn.type='button';
  btn.className='action '+className;
  btn.textContent=text;
- btn.addEventListener('click',callback);
+ btn.addEventListener('click',()=>callback(btn));
  card.appendChild(btn);
 }
 
@@ -581,7 +635,6 @@ async function changeRequestStatus(id,newStatus,button){
  }
 }
 
-// تحميل طلبات آخر 24 ساعة فقط
 async function loadDriverRequests(){
  $('driver-status').textContent='جارٍ تحميل الطلبات...';
 
@@ -595,7 +648,26 @@ async function loadDriverRequests(){
    .order('created_at',{ascending:false});
 
   if(error)throw error;
-  renderRequests(data||[]);
+
+  const rows=data||[];
+
+  // لا يصدر صوت عند أول تحميل؛ فقط عند اكتشاف طلب جديد بعد ذلك
+  if(!firstDriverLoad){
+   const newRequests=rows.filter(r=>
+    r.status==='new'&&!knownRequestIds.has(String(r.id))
+   );
+
+   if(newRequests.length){
+    playVanHorn();
+    showNewRequestNotification();
+   }
+  }
+
+  knownRequestIds=new Set(rows.map(r=>String(r.id)));
+  firstDriverLoad=false;
+
+  renderRequests(rows);
+
  }catch(err){
   console.error(err);
   $('requests-container').innerHTML='';
@@ -704,7 +776,10 @@ async function updateDriverCount(){
  }
 }
 
-$('refresh-btn').addEventListener('click',loadDriverRequests);
+$('refresh-btn').addEventListener('click',()=>{
+ requestDriverNotifications();
+ loadDriverRequests();
+});
 
 setDepartureOffset(0);
 updatePassengerLabel();
