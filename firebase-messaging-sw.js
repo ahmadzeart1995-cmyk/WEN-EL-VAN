@@ -15,30 +15,19 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || 'WEN EL VAN';
-  const options = {
-    body: payload.notification?.body || 'عندك إشعار جديد',
-    icon: './icon.png',
-    data: payload.data || {}
-  };
-
-  self.registration.showNotification(title, options);
+  self.registration.showNotification(
+    payload.notification?.title || 'WEN EL VAN',
+    {
+      body: payload.notification?.body || 'عندك إشعار جديد',
+      icon: './icon.png',
+      data: payload.data || {}
+    }
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-
   event.waitUntil(
-    clients.matchAll({
-      type: 'window',
-      includeUncontrolled: true
-    }).then((windowClients) => {
-      for (const client of windowClients) {
-        if ('focus' in client) {
-          return client.focus();
-        }
-      }
-      return clients.openWindow('/WEN-EL-VAN/');
-    })
+    clients.openWindow('/WEN-EL-VAN/')
   );
 });
