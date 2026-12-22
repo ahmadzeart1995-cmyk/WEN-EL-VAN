@@ -27,6 +27,7 @@ button{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:poin
 .primary{background:#dc2626;color:#fff;width:100%;margin-top:14px;border:1px solid #b91c1c}
 .primary:disabled{opacity:.55}
 .secondary{background:#facc15;color:#991b1b;border:1px solid #eab308}
+.danger{background:#991b1b;color:white;border:1px solid #7f1d1d}
 .small{font-size:12px;color:#777}
 .hidden{display:none!important}
 .notice{padding:12px;border-radius:10px;background:#fff4d6;color:#805500;font-size:13px;margin:10px 0}
@@ -57,6 +58,11 @@ footer{text-align:center;color:#999;font-size:11px;padding:18px}
 .pay-wish{background:#dc2626;color:white;border:1px solid #991b1b;font-size:21px;font-style:italic;letter-spacing:-1px}
 .payment-option span{font-size:12px;font-weight:800;color:#7f1d1d}
 a{color:#dc2626;font-weight:700}
+.admin-card{border:2px solid #dc2626;background:#fffdf5}
+.admin-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.admin-tag{background:#dc2626;color:#ffdf48;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.admin-actions{display:flex;gap:8px;margin-top:10px}
+.admin-actions button{flex:1}
 </style>
 </head>
 <body>
@@ -72,12 +78,10 @@ a{color:#dc2626;font-weight:700}
 <section id="authBox" class="card">
 <h2>أهلاً في WEN EL VAN</h2>
 <p class="small">سجّل برقم موبايلك وكلمة السر.</p>
-
 <div class="tabs">
 <button id="loginTab" class="active" onclick="showAuthMode('login')">تسجيل الدخول</button>
 <button id="signupTab" onclick="showAuthMode('signup')">حساب جديد</button>
 </div>
-
 <div id="signupFields" class="hidden">
 <label>نوع الحساب</label>
 <select id="accountType">
@@ -85,13 +89,10 @@ a{color:#dc2626;font-weight:700}
 <option value="driver">سائق فان</option>
 </select>
 </div>
-
 <label>رقم الموبايل اللبناني</label>
 <input id="phone" type="tel" placeholder="مثلاً 76 370 695" autocomplete="tel" inputmode="tel">
-
 <label>كلمة السر</label>
 <input id="password" type="password" placeholder="6 أحرف على الأقل" autocomplete="current-password">
-
 <button id="authButton" class="primary" onclick="submitAuth()">تسجيل الدخول</button>
 <div id="message"></div>
 <p class="small">التسجيل حالياً من دون رمز SMS. يجب إدخال رقم صحيح تملكه.</p>
@@ -101,6 +102,12 @@ a{color:#dc2626;font-weight:700}
 <h2>طلب تسجيل السائق قيد المراجعة</h2>
 <div class="notice">تم إنشاء حسابك. لا يمكنك مشاهدة طلبات الركاب قبل موافقة الإدارة.</div>
 <p class="small">بعد الموافقة، سجّل الدخول مجدداً للوصول إلى قسم السائق.</p>
+<button class="secondary" onclick="logout()">تسجيل الخروج</button>
+</section>
+
+<section id="rejectedBox" class="card hidden">
+<h2>تم رفض طلب تسجيل السائق</h2>
+<div class="notice error">لم تتم الموافقة على حسابك كسائق. يرجى التواصل مع إدارة التطبيق.</div>
 <button class="secondary" onclick="logout()">تسجيل الخروج</button>
 </section>
 
@@ -115,28 +122,37 @@ a{color:#dc2626;font-weight:700}
 </div>
 </div>
 
+<!-- لوحة الإدارة -->
+<section id="adminSection" class="hidden">
+<div class="card admin-card">
+<div class="admin-title">
+<h2>لوحة إدارة التطبيق</h2>
+<span class="admin-tag">ADMIN</span>
+</div>
+<p class="small">طلبات تسجيل السائقين بانتظار مراجعتك.</p>
+<button class="secondary" onclick="loadAdminDrivers()">تحديث طلبات السائقين</button>
+<div id="adminMessage"></div>
+<div id="adminDriversContainer"></div>
+</div>
+</section>
+
 <section id="passengerSection" class="hidden">
 <div class="card">
 <h2>طلب مشوار جديد</h2>
-
 <label>المسار</label>
 <select id="routeSelect" onchange="routeChanged()">
 <option value="">جارٍ تحميل المسارات...</option>
 </select>
-
 <label>منطقة الانطلاق</label>
 <input id="pickup" placeholder="مثلاً: جدرا - الطريق العام">
-
 <label>الوجهة</label>
 <input id="destination" placeholder="مثلاً: كولا - بيروت">
-
 <label>عدد الركاب</label>
 <div class="row">
 <button class="secondary" onclick="changePeople(-1)">−</button>
 <input id="people" type="number" value="1" min="1" max="8">
 <button class="secondary" onclick="changePeople(1)">+</button>
 </div>
-
 <label>موعد الانطلاق</label>
 <select id="departure">
 <option value="الآن">الآن</option>
@@ -144,44 +160,35 @@ a{color:#dc2626;font-weight:700}
 <option value="بعد 30 دقيقة">بعد 30 دقيقة</option>
 <option value="بعد ساعة">بعد ساعة</option>
 </select>
-
 <label>طريقة الدفع</label>
 <div class="payment-options">
 <label class="payment-option selected" id="cashOption">
 <input type="radio" name="payment" value="cash" checked onchange="selectPayment('cash')">
-<div class="pay-logo pay-cash">CASH</div>
-<span>نقداً</span>
+<div class="pay-logo pay-cash">CASH</div><span>نقداً</span>
 </label>
 <label class="payment-option" id="omtOption">
 <input type="radio" name="payment" value="omt" onchange="selectPayment('omt')">
-<div class="pay-logo pay-omt">OMT</div>
-<span>OMT</span>
+<div class="pay-logo pay-omt">OMT</div><span>OMT</span>
 </label>
 <label class="payment-option" id="wishOption">
 <input type="radio" name="payment" value="wish" onchange="selectPayment('wish')">
-<div class="pay-logo pay-wish">wish</div>
-<span>Wish Money</span>
+<div class="pay-logo pay-wish">wish</div><span>Wish Money</span>
 </label>
 </div>
-
 <label>العملة</label>
 <select id="currency" onchange="updateFare()">
 <option value="USD">دولار ($)</option>
 <option value="LBP">ليرة لبنانية (ل.ل)</option>
 </select>
-
 <div class="price" id="fareDisplay">2.50 $</div>
 <p class="small">السعر التقديري للشخص الواحد. السعر النهائي يتأكد مع السائق.</p>
-
 <label>موقعك على الخريطة</label>
 <button class="secondary" onclick="getMyLocation()">تحديد موقعي GPS</button>
 <div id="map"></div>
 <p class="small">يمكنك الضغط على الخريطة لتحديد نقطة الانطلاق.</p>
-
 <button class="primary" id="sendButton" onclick="sendRequest()">إرسال طلب الفان</button>
 <div id="passengerMessage"></div>
 </div>
-
 <div class="card">
 <h2>طلبك الحالي</h2>
 <div id="myRequest"><p class="small">لا يوجد طلب حالي.</p></div>
@@ -319,7 +326,7 @@ async function handleSession(session){
 
   const {data:profile,error}=await db
     .from('profiles')
-    .select('id,email,account_type,is_approved')
+    .select('id,email,phone,account_type,is_approved,is_admin,is_rejected')
     .eq('id',currentUser.id)
     .single();
 
@@ -329,27 +336,48 @@ async function handleSession(session){
   }
 
   currentProfile=profile;
+
   el('authBox').classList.add('hidden');
   el('pendingBox').classList.add('hidden');
+  el('rejectedBox').classList.add('hidden');
   el('appBox').classList.add('hidden');
 
-  if(profile.account_type==='driver' && !profile.is_approved){
+  // رفض السائق يمنعه من دخول قسم السائق
+  if(profile.account_type==='driver' && profile.is_rejected && !profile.is_admin){
+    el('rejectedBox').classList.remove('hidden');
+    return;
+  }
+
+  // السائق غير المعتمد ينتظر موافقة الإدارة
+  if(profile.account_type==='driver' && !profile.is_approved && !profile.is_admin){
     el('pendingBox').classList.remove('hidden');
     return;
   }
 
   el('appBox').classList.remove('hidden');
   el('welcome').textContent='أهلاً بك';
-  el('roleLabel').textContent=profile.account_type==='driver'?'حساب سائق معتمد':'حساب راكب';
+
+  if(profile.is_admin){
+    el('roleLabel').textContent='مدير التطبيق';
+    el('adminSection').classList.remove('hidden');
+    await loadAdminDrivers();
+  }else{
+    el('adminSection').classList.add('hidden');
+  }
 
   if(profile.account_type==='driver'){
-    el('driverSection').classList.remove('hidden');
     el('passengerSection').classList.add('hidden');
-    await loadDriverRequests();
-    startDriverPolling();
+    if(profile.is_approved){
+      el('driverSection').classList.remove('hidden');
+      await loadDriverRequests();
+      startDriverPolling();
+    }else{
+      el('driverSection').classList.add('hidden');
+    }
   }else{
     el('passengerSection').classList.remove('hidden');
     el('driverSection').classList.add('hidden');
+    el('roleLabel').textContent=profile.is_admin?'مدير التطبيق':'حساب راكب';
     await loadRoutes();
     await loadMyRequest();
     startPassengerPolling();
@@ -360,6 +388,7 @@ async function handleSession(session){
 function showAuth(){
   el('authBox').classList.remove('hidden');
   el('pendingBox').classList.add('hidden');
+  el('rejectedBox').classList.add('hidden');
   el('appBox').classList.add('hidden');
 }
 
@@ -386,6 +415,91 @@ function startDriverPolling(){
 function startPassengerPolling(){
   if(passengerTimer) clearInterval(passengerTimer);
   passengerTimer=setInterval(loadMyRequest,10000);
+}
+
+/* لوحة الإدارة: عرض طلبات السائقين غير المقبولين أو المرفوضين */
+function displayDriverPhone(profile){
+  if(profile.phone) return profile.phone;
+  const local=(profile.email||'').split('@')[0];
+  if(local.startsWith('961')) return '+'+local;
+  return profile.email||'رقم غير متوفر';
+}
+
+async function loadAdminDrivers(){
+  if(!currentUser || !currentProfile || !currentProfile.is_admin) return;
+
+  showMessage('adminMessage','جارٍ تحميل طلبات السائقين...');
+  const container=el('adminDriversContainer');
+  container.innerHTML='';
+
+  const {data,error}=await db
+    .from('profiles')
+    .select('id,email,phone,account_type,is_approved,is_rejected,created_at')
+    .eq('account_type','driver')
+    .eq('is_approved',false)
+    .eq('is_rejected',false)
+    .order('created_at',{ascending:false});
+
+  if(error){
+    showMessage('adminMessage','تعذّر تحميل الطلبات: '+error.message,'error');
+    return;
+  }
+
+  const drivers=data||[];
+  showMessage('adminMessage',drivers.length
+    ?'عدد الطلبات بانتظار الموافقة: '+drivers.length
+    :'لا توجد طلبات تسجيل سائقين جديدة.','success');
+
+  if(!drivers.length) return;
+
+  container.innerHTML=drivers.map(driver=>`
+    <div class="request">
+      <h3>طلب تسجيل سائق جديد</h3>
+      <p>رقم الموبايل: ${escapeHtml(displayDriverPhone(driver))}</p>
+      <p class="small">رقم الحساب: ${escapeHtml(driver.id)}</p>
+      <div class="admin-actions">
+        <button class="primary" style="margin-top:0" onclick="setDriverDecision('${driver.id}',true)">قبول السائق</button>
+        <button class="danger" onclick="setDriverDecision('${driver.id}',false)">رفض</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function setDriverDecision(driverId,approved){
+  if(!currentUser || !currentProfile || !currentProfile.is_admin){
+    alert('ليس لديك صلاحية الإدارة.');
+    return;
+  }
+
+  const action=approved?'قبول هذا السائق؟':'رفض هذا السائق؟';
+  if(!confirm(action)) return;
+
+  showMessage('adminMessage','جارٍ حفظ القرار...');
+  const {data,error}=await db
+    .from('profiles')
+    .update({
+      is_approved:approved,
+      is_rejected:!approved
+    })
+    .eq('id',driverId)
+    .eq('account_type','driver')
+    .select('id');
+
+  if(error){
+    showMessage('adminMessage','لم يتم حفظ القرار: '+error.message,'error');
+    return;
+  }
+
+  if(!data || !data.length){
+    showMessage('adminMessage','لم يتم تعديل الحساب. تأكد من صلاحيات الإدارة في Supabase.','error');
+    return;
+  }
+
+  showMessage('adminMessage',approved
+    ?'تم قبول السائق وتفعيل حسابه بنجاح.'
+    :'تم رفض طلب السائق.','success');
+
+  await loadAdminDrivers();
 }
 
 async function loadRoutes(){
