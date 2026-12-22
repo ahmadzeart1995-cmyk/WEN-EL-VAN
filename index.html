@@ -10,620 +10,692 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--p:#dc2626;--d:#991b1b;--l:#fef3c7;--bg:#fffdf5;--t:#1f2937;--m:#6b7280;--b:#fde68a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:Cairo,sans-serif;background:var(--bg);color:var(--t);padding-bottom:85px}
-button,select,input{font-family:inherit}
-header{background:linear-gradient(135deg,var(--p),var(--d));color:white;padding:16px;position:sticky;top:0;z-index:20}
-.header{max-width:540px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.brand{display:flex;align-items:center;gap:10px}
-.logo{width:42px;height:42px;border-radius:12px;background:#ffffff29;display:grid;place-items:center;font-size:22px}
-h1{font-size:1.05rem;margin:0;font-weight:800}
-.sub{margin:2px 0 0;font-size:.78rem;color:#fef3c7}
-.route{background:#ffffff25;padding:6px 10px;border-radius:30px;font-size:.8rem;white-space:nowrap}
-.container{max-width:540px;margin:auto;padding:16px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:white;padding:6px;border:1px solid var(--b);border-radius:14px;margin-bottom:16px}
-.tab{border:0;background:transparent;color:var(--m);font-size:.9rem;font-weight:700;min-height:48px;border-radius:10px}
-.tab.active{background:var(--p);color:white}
-.count{background:var(--l);color:var(--p);padding:2px 8px;border-radius:20px}
-.tab.active .count{background:#ffffff35;color:white}
-.card,.request{background:white;border:1px solid var(--b);border-radius:16px;padding:16px}
-h2{font-size:1.15rem;margin:0 0 4px}
-.subtitle{color:var(--m);font-size:.84rem;margin:0 0 18px}
-.group{margin-bottom:16px}
-label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
-.control{width:100%;min-height:50px;padding:12px;border:1.5px solid var(--b);border-radius:12px;background:var(--bg);font-size:16px;color:var(--t)}
-.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--b);border-radius:12px;padding:6px}
-.stepper button{width:48px;height:48px;border:0;border-radius:10px;background:var(--l);color:var(--p);font-size:1.4rem;font-weight:800}
-.times{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.chip{border:1px solid var(--b);background:var(--l);color:var(--d);padding:8px 12px;border-radius:30px;font-weight:700}
-.chip.active{background:var(--p);color:white}
-.payment-options{display:grid;gap:9px}
-.payment-options label{display:flex;align-items:center;gap:10px;padding:12px;border:1.5px solid var(--b);border-radius:12px;background:var(--bg);margin:0}
-.payment-options input{width:19px;height:19px;accent-color:var(--p)}
-.brand-logo{display:inline-flex;align-items:center;justify-content:center;min-width:55px;height:30px;padding:2px 8px;border-radius:7px;color:white;font-size:12px;font-weight:800;direction:ltr}
-.wish-logo{background:#673ab7}
-.omt-logo{background:#f28c18}
-.currency-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.currency-option{border:1.5px solid var(--b);border-radius:12px;padding:12px;background:var(--bg);display:flex;align-items:center;gap:8px;font-weight:800}
-.currency-option:has(input:checked){border-color:var(--p);background:#fff1f2}
-.currency-option input{accent-color:var(--p);width:18px;height:18px}
-.fare-box{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:14px;margin:12px 0}
-.fare-line{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.fare-total{font-size:1.5rem;font-weight:800;color:var(--d)}
-.fare-note{font-size:.75rem;color:var(--m);margin-top:5px}
-.submit,.gps{width:100%;min-height:52px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--p),var(--d));color:white;font-size:1rem;font-weight:800}
-.submit:disabled{opacity:.6}
-.banner{display:none;margin-top:12px;padding:12px;border-radius:12px;text-align:center;font-weight:700}
-.success{background:#dcfce7;color:#166534}
-.error{background:#fee2e2;color:#991b1b;overflow-wrap:anywhere}
-.mapbox{border:1px solid var(--b);border-radius:14px;padding:10px;background:var(--bg)}
-#map{height:270px;width:100%;border-radius:10px}
-.gps{margin-top:10px;font-size:.9rem}
-.hint,.mapstatus{font-size:.78rem;color:var(--m);margin:8px 2px 0}
-.mapstatus{color:var(--d);font-weight:700}
-.driverhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
-.refresh{border:1px solid var(--p);background:white;color:var(--p);padding:10px 14px;border-radius:12px;font-weight:800}
-.list{display:flex;flex-direction:column;gap:12px}
-.request{border-right:5px solid var(--p);padding:14px}
-.top{display:flex;justify-content:space-between;gap:8px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px dashed var(--b)}
-.routeText{font-weight:800;color:var(--d);font-size:.9rem}
-.tag{background:var(--l);color:var(--p);padding:4px 9px;border-radius:20px;font-size:.8rem;font-weight:800;white-space:nowrap}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.info{background:var(--bg);padding:8px 10px;border-radius:10px;min-width:0}
-.info small{display:block;font-size:.72rem;color:var(--m)}
-.info strong{font-size:.82rem;overflow-wrap:anywhere}
-.link,.action{display:block;width:100%;text-align:center;margin-top:10px;padding:11px;border-radius:10px;background:var(--l);color:var(--d);font-weight:800;text-decoration:none;border:0;font-size:.88rem}
-.directions{background:var(--p);color:white}
-.action{cursor:pointer}
-.accept{background:#16a34a;color:white}
-.finish{background:#2563eb;color:white}
-.cancel{background:#fee2e2;color:#991b1b}
-.status{font-size:.8rem;font-weight:800;margin-top:10px;color:var(--d)}
-.empty{background:white;border:1px dashed var(--b);border-radius:16px;padding:30px 15px;text-align:center;color:var(--m)}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;font-family:'Cairo',sans-serif;color:#202124}
+button,input,select{font:inherit}
+header{background:#dc2626;color:white;padding:20px 16px;text-align:center}
+header h1{margin:0;font-size:27px;font-weight:800}
+header p{margin:3px 0 0;font-size:13px}
+main{max-width:650px;margin:auto;padding:14px}
+.card{background:white;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #0000000b}
+h2{font-size:18px;margin:0 0 13px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;background:#fff;outline:none}
+input:focus,select:focus{border-color:#dc2626}
+button{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer}
+.primary{background:#dc2626;color:white;width:100%;margin-top:14px}
+.secondary{background:#f1f1f1;color:#333}
+.small{font-size:12px;color:#777}
 .hidden{display:none!important}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:2px solid var(--b);display:grid;grid-template-columns:1fr 1fr;padding:7px 12px calc(7px + env(safe-area-inset-bottom));z-index:30}
-.bottom button{border:0;background:transparent;color:var(--m);font-weight:700;padding:7px;border-radius:10px}
-.bottom button.active{color:var(--p);background:var(--l)}
-@media(min-width:640px){.bottom{display:none}body{padding-bottom:20px}}
+.notice{padding:12px;border-radius:10px;background:#fff4d6;color:#805500;font-size:13px;margin:10px 0}
+.success{background:#e5f8e9;color:#176b2c}
+.error{background:#ffe8e8;color:#a30000}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;background:#eee}
+.tabs button.active{background:#dc2626;color:white}
+#map{height:260px;border-radius:12px;margin-top:10px;z-index:1}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.request{border:1px solid #eee;padding:13px;border-radius:12px;margin:10px 0}
+.request h3{margin:0 0 8px;font-size:16px}
+.request p{margin:4px 0;font-size:13px}
+.pill{display:inline-block;background:#fce7e7;color:#b91c1c;padding:4px 9px;border-radius:20px;font-size:11px}
+footer{text-align:center;color:#888;font-size:11px;padding:18px}
+#authBox{margin-top:25px}
+#authBox h2{text-align:center}
+#message{font-size:13px;margin-top:10px}
+.price{font-size:20px;font-weight:800;color:#dc2626;margin-top:8px}
 </style>
 </head>
 <body>
+
 <header>
- <div class="header">
-  <div class="brand">
-   <div class="logo">🚐</div>
-   <div><h1>WEN EL VAN | وين الفان</h1><p class="sub">خدمة الفانات في لبنان</p></div>
-  </div>
-  <div class="route">كل لبنان 🇱🇧</div>
- </div>
+<h1>WEN EL VAN | وين الفان</h1>
+<p>خدمة الفانات في لبنان</p>
 </header>
 
-<main class="container">
- <div class="tabs">
-  <button class="tab active" data-tab="passenger">🙋‍♂️ قسم الراكب</button>
-  <button class="tab" data-tab="driver">🚐 قسم السائق <span class="count" id="top-count">0</span></button>
- </div>
+<main>
 
- <section id="passenger-section" class="card">
-  <h2>طلب رحلة فان</h2>
-  <p class="subtitle">اختر منطقة الانطلاق والوجهة من الخطوط المتاحة.</p>
-  <form id="passenger-form">
-   <div class="group">
-    <label for="pickup-select">منطقة الانطلاق</label>
-    <select id="pickup-select" class="control" required>
-     <option value="">جارٍ تحميل المناطق...</option>
-    </select>
-   </div>
-   <div class="group">
-    <label for="destination-select">الوجهة</label>
-    <select id="destination-select" class="control" required disabled>
-     <option value="">اختر منطقة الانطلاق أولاً</option>
-    </select>
-    <p class="hint" id="route-hint">اختر الانطلاق لتظهر الوجهات المتاحة.</p>
-   </div>
+<section id="authBox" class="card">
+<h2>أهلاً في WEN EL VAN</h2>
+<p class="small">سجّل دخولك أو أنشئ حساب جديد للمتابعة.</p>
 
-   <div class="fare-box">
-    <div class="fare-line"><strong>💰 أجرة الراكب الواحد</strong><strong id="unit-fare">$2.50</strong></div>
-    <div class="fare-line" style="margin-top:8px"><strong>المبلغ الإجمالي</strong><strong class="fare-total" id="total-fare">$2.50</strong></div>
-    <p class="fare-note" id="fare-note">اختر خط السير لمعرفة الأجرة. السعر تجريبي وقابل للتعديل.</p>
-   </div>
+<div class="tabs">
+<button id="loginTab" class="active" onclick="showAuthMode('login')">تسجيل الدخول</button>
+<button id="signupTab" onclick="showAuthMode('signup')">حساب جديد</button>
+</div>
 
-   <div class="group">
-    <label>📍 موقعك على الخريطة</label>
-    <div class="mapbox">
-     <div id="map"></div>
-     <button type="button" id="locate-me" class="gps">📍 تحديد موقعي الحالي GPS</button>
-     <p class="hint">اضغط على الخريطة لتحديد نقطة الانطلاق أو استخدم GPS.</p>
-     <div id="map-status" class="mapstatus">لم يتم تحديد الموقع بعد.</div>
-    </div>
-   </div>
+<div id="signupFields" class="hidden">
+<label>نوع الحساب</label>
+<select id="accountType">
+<option value="passenger">راكب</option>
+<option value="driver">سائق فان</option>
+</select>
+</div>
 
-   <div class="group">
-    <label>عدد الركاب</label>
-    <div class="stepper">
-     <button type="button" id="btn-minus">−</button>
-     <strong id="passengers-label">راكب واحد</strong>
-     <button type="button" id="btn-plus">+</button>
-    </div>
-    <input type="hidden" id="passengers-input" value="1">
-   </div>
+<label>البريد الإلكتروني</label>
+<input id="email" type="email" placeholder="name@example.com" autocomplete="email">
 
-   <div class="group">
-    <label>💱 العملة</label>
-    <div class="currency-row">
-     <label class="currency-option"><input type="radio" name="currency" value="USD" checked> 🇺🇸 دولار ($)</label>
-     <label class="currency-option"><input type="radio" name="currency" value="LBP"> 🇱🇧 ليرة لبنانية</label>
-    </div>
-   </div>
+<label>كلمة السر</label>
+<input id="password" type="password" placeholder="6 أحرف على الأقل" autocomplete="current-password">
 
-   <div class="group">
-    <label>💳 طريقة الدفع</label>
-    <div class="payment-options">
-     <label><input type="radio" name="payment-method" value="cash" checked> 💵 كاش للسائق</label>
-     <label><input type="radio" name="payment-method" value="wish"> <span class="brand-logo wish-logo">WISH</span> Wish Money</label>
-     <label><input type="radio" name="payment-method" value="omt"> <span class="brand-logo omt-logo">OMT</span> OMT</label>
-    </div>
-    <p class="hint">يظهر اختيار الدفع والمبلغ للسائق. التحويل يتم خارج التطبيق.</p>
-   </div>
+<button id="authButton" class="primary" onclick="submitAuth()">تسجيل الدخول</button>
+<div id="message"></div>
+</section>
 
-   <div class="group">
-    <label for="departure-input">وقت المغادرة</label>
-    <div class="times">
-     <button type="button" class="chip active" data-offset="0">الآن</button>
-     <button type="button" class="chip" data-offset="15">بعد 15 دقيقة</button>
-     <button type="button" class="chip" data-offset="30">بعد 30 دقيقة</button>
-     <button type="button" class="chip" data-offset="60">بعد ساعة</button>
-    </div>
-    <input type="time" id="departure-input" class="control" required>
-   </div>
-   <button type="submit" class="submit" id="submit-btn">إرسال طلب الفان ✓</button>
-   <div id="success-banner" class="banner success"></div>
-   <div id="error-banner" class="banner error"></div>
-  </form>
-  <div id="my-request" class="request hidden" style="margin-top:15px">
-   <strong>طلبك الحالي</strong>
-   <div id="my-request-status" class="status"></div>
-   <button id="cancel-my-request" class="action cancel">إلغاء طلب الرحلة</button>
-  </div>
- </section>
+<section id="pendingBox" class="card hidden">
+<h2>طلب تسجيل السائق قيد المراجعة</h2>
+<div class="notice">تم إنشاء حسابك. لا يمكنك مشاهدة طلبات الركاب قبل موافقة الإدارة.</div>
+<p class="small">بعد الموافقة، سجّل الدخول مجدداً للوصول إلى قسم السائق.</p>
+<button class="secondary" onclick="logout()">تسجيل الخروج</button>
+</section>
 
- <section id="driver-section" class="hidden">
-  <div class="driverhead">
-   <div>
-    <h2>طلبات الركاب</h2>
-    <p class="subtitle" id="driver-status" style="margin:0">الطلبات الحالية</p>
-   </div>
-   <button class="refresh" id="refresh-btn">🔄 تحديث</button>
-  </div>
-  <div id="requests-container" class="list"></div>
- </section>
+<section id="appBox" class="hidden">
+
+<div class="card">
+<div class="row">
+<div>
+<strong id="welcome"></strong>
+<p class="small" id="roleLabel"></p>
+</div>
+<button class="secondary" onclick="logout()">خروج</button>
+</div>
+</div>
+
+<section id="passengerSection" class="hidden">
+<div class="card">
+<h2>طلب مشوار جديد</h2>
+
+<label>المسار</label>
+<select id="routeSelect" onchange="routeChanged()">
+<option value="">جارٍ تحميل المسارات...</option>
+</select>
+
+<label>منطقة الانطلاق</label>
+<input id="pickup" placeholder="مثلاً: جدرا - الطريق العام">
+
+<label>الوجهة</label>
+<input id="destination" placeholder="مثلاً: كولا - بيروت">
+
+<label>عدد الركاب</label>
+<div class="row">
+<button class="secondary" onclick="changePeople(-1)">−</button>
+<input id="people" type="number" value="1" min="1" max="8">
+<button class="secondary" onclick="changePeople(1)">+</button>
+</div>
+
+<label>موعد الانطلاق</label>
+<select id="departure">
+<option value="الآن">الآن</option>
+<option value="بعد 15 دقيقة">بعد 15 دقيقة</option>
+<option value="بعد 30 دقيقة">بعد 30 دقيقة</option>
+<option value="بعد ساعة">بعد ساعة</option>
+</select>
+
+<label>طريقة الدفع</label>
+<select id="payment">
+<option value="cash">كاش نقداً</option>
+<option value="wish">Wish Money</option>
+<option value="omt">OMT</option>
+</select>
+
+<label>العملة</label>
+<select id="currency" onchange="updateFare()">
+<option value="USD">دولار ($)</option>
+<option value="LBP">ليرة لبنانية (ل.ل)</option>
+</select>
+
+<div class="price" id="fareDisplay">2.50 $</div>
+<p class="small">السعر التقديري للشخص الواحد. السعر النهائي يتأكد مع السائق.</p>
+
+<label>موقعك على الخريطة</label>
+<button class="secondary" onclick="getMyLocation()">تحديد موقعي GPS</button>
+<div id="map"></div>
+<p class="small">يمكنك الضغط على الخريطة لتحديد نقطة الانطلاق.</p>
+
+<button class="primary" id="sendButton" onclick="sendRequest()">إرسال طلب الفان</button>
+<div id="passengerMessage"></div>
+</div>
+
+<div class="card">
+<h2>طلبك الحالي</h2>
+<div id="myRequest"><p class="small">لا يوجد طلب حالي.</p></div>
+</div>
+</section>
+
+<section id="driverSection" class="hidden">
+<div class="card">
+<h2>طلبات الركاب الحالية</h2>
+<p class="small">تصل الطلبات الجديدة عند فتح التطبيق والاتصال بالإنترنت.</p>
+<div class="row">
+<button class="secondary" onclick="loadDriverRequests()">تحديث الطلبات</button>
+<button class="secondary" onclick="enableNotifications()">تفعيل التنبيهات</button>
+</div>
+<div id="driverMessage"></div>
+<div id="requestsContainer"></div>
+</div>
+</section>
+
+</section>
 </main>
 
-<nav class="bottom">
- <button class="active" data-tab="passenger">🙋‍♂️ الراكب</button>
- <button data-tab="driver">🚐 السائق (<span id="bottom-count">0</span>)</button>
-</nav>
+<footer>WEN EL VAN © 2026</footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
-'use strict';
+const SUPABASE_URL = 'https://wrddpzjdntlgcnsuaybb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_nbfnS_hnVhbxljgEo6Af3g_W4i7nlpv';
 
-const SUPABASE_URL='https://wrddpzjdntlgcnsuaybb.supabase.co';
-const SUPABASE_KEY='sb_publishable_nbfnS_hnVhbxljgEo6Af3g_W4i7nlpv';
-const EXCHANGE_RATE=89500;
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
-const MY_REQUEST_KEY='wen_el_van_my_request';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let selectedLat=null,selectedLng=null,pickupMarker=null,refreshTimer=null;
-let allRoutes=[],selectedRoute=null;
-let knownRequestIds=new Set(),firstDriverLoad=true;
-let hornAudio=null,notificationPermissionAsked=false;
+const EXCHANGE_RATE = 89500;
+const DEFAULT_FARE = 2.50;
 
-function enableVanSound(){
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)return;
-  if(!hornAudio)hornAudio=new AC();
-  if(hornAudio.state==='suspended')hornAudio.resume();
- }catch(err){console.log(err);}
-}
-function playVanHorn(){
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)return;
-  if(!hornAudio)hornAudio=new AC();
-  if(hornAudio.state==='suspended')hornAudio.resume();
-  const ctx=hornAudio;
-  [0,.38].forEach(delay=>{
-   const osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.type='sawtooth';
-   osc.frequency.setValueAtTime(390,ctx.currentTime+delay);
-   osc.frequency.setValueAtTime(330,ctx.currentTime+delay+.13);
-   gain.gain.setValueAtTime(0,ctx.currentTime+delay);
-   gain.gain.linearRampToValueAtTime(.18,ctx.currentTime+delay+.04);
-   gain.gain.setValueAtTime(.18,ctx.currentTime+delay+.20);
-   gain.gain.linearRampToValueAtTime(0,ctx.currentTime+delay+.30);
-   osc.connect(gain);gain.connect(ctx.destination);
-   osc.start(ctx.currentTime+delay);osc.stop(ctx.currentTime+delay+.31);
-  });
- }catch(err){console.log(err);}
-}
-function requestDriverNotifications(){
- enableVanSound();
- if(!notificationPermissionAsked&&'Notification'in window){
-  notificationPermissionAsked=true;
-  if(Notification.permission==='default')Notification.requestPermission().catch(()=>{});
- }
-}
-function showNewRequestNotification(){
- if('Notification'in window&&Notification.permission==='granted'){
-  try{new Notification('🚐 WEN EL VAN - طلب جديد',{body:'وصل طلب فان جديد! افتح التطبيق لمشاهدة التفاصيل.',tag:'wen-el-van-new-request'});}
-  catch(err){console.log(err);}
- }
+let currentUser = null;
+let currentProfile = null;
+let authMode = 'login';
+let routes = [];
+let map = null;
+let pickupMarker = null;
+let pickupLat = null;
+let pickupLng = null;
+let currentFare = DEFAULT_FARE;
+let lastDriverRequestIds = new Set();
+let driverTimer = null;
+let passengerTimer = null;
+
+function el(id){ return document.getElementById(id); }
+
+function showMessage(id,text,type=''){
+  const box=el(id);
+  box.textContent=text;
+  box.className=type;
 }
 
-const map=L.map('map').setView([33.68,35.45],9);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
- maxZoom:19,attribution:'&copy; OpenStreetMap'
-}).addTo(map);
+function showAuthMode(mode){
+  authMode=mode;
+  el('loginTab').classList.toggle('active',mode==='login');
+  el('signupTab').classList.toggle('active',mode==='signup');
+  el('signupFields').classList.toggle('hidden',mode!=='signup');
+  el('authButton').textContent=mode==='login'?'تسجيل الدخول':'إنشاء الحساب';
+  el('message').textContent='';
+}
 
-function setPickupLocation(lat,lng){
- selectedLat=Number(lat);selectedLng=Number(lng);
- if(pickupMarker)pickupMarker.setLatLng([selectedLat,selectedLng]);
- else pickupMarker=L.marker([selectedLat,selectedLng]).addTo(map);
- $('map-status').textContent='تم تحديد الموقع ✓ ('+selectedLat.toFixed(5)+', '+selectedLng.toFixed(5)+')';
-}
-map.on('click',e=>setPickupLocation(e.latlng.lat,e.latlng.lng));
+async function submitAuth(){
+  const email=el('email').value.trim();
+  const password=el('password').value;
 
-$('locate-me').addEventListener('click',()=>{
- const btn=$('locate-me');
- if(!navigator.geolocation){$('map-status').textContent='جهازك لا يدعم تحديد الموقع.';return;}
- btn.disabled=true;btn.textContent='جارٍ تحديد موقعك...';
- navigator.geolocation.getCurrentPosition(pos=>{
-  setPickupLocation(pos.coords.latitude,pos.coords.longitude);
-  map.setView([pos.coords.latitude,pos.coords.longitude],16);
-  btn.disabled=false;btn.textContent='📍 تحديد موقعي الحالي GPS';
- },err=>{
-  $('map-status').textContent=err.code===1?'يرجى السماح للمتصفح باستخدام الموقع من الإعدادات.':'تعذّر تحديد الموقع. حاول مرة أخرى.';
-  btn.disabled=false;btn.textContent='📍 إعادة محاولة تحديد موقعي';
- },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
-});
+  if(!email || !password){
+    showMessage('message','أدخل البريد الإلكتروني وكلمة السر.','error');
+    return;
+  }
+  if(password.length<6){
+    showMessage('message','كلمة السر يجب أن تكون 6 أحرف على الأقل.','error');
+    return;
+  }
 
-function formatPassengers(n){
- n=Number(n);
- if(n===1)return 'راكب واحد';
- if(n===2)return 'راكبان';
- if(n>=3&&n<=10)return n+' ركاب';
- return n+' راكباً';
+  el('authButton').disabled=true;
+  showMessage('message','لحظة، جارٍ تنفيذ العملية...');
+
+  try{
+    if(authMode==='signup'){
+      const role=el('accountType').value;
+      const {data,error}=await db.auth.signUp({
+        email,
+        password,
+        options:{data:{account_type:role}}
+      });
+      if(error) throw error;
+
+      if(!data.session){
+        showMessage('message','تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد، ثم ارجع وسجّل الدخول.','success');
+      }else{
+        await handleSession(data.session);
+      }
+    }else{
+      const {data,error}=await db.auth.signInWithPassword({email,password});
+      if(error) throw error;
+      await handleSession(data.session);
+    }
+  }catch(err){
+    showMessage('message',err.message||'حدث خطأ. حاول مرة أخرى.','error');
+  }finally{
+    el('authButton').disabled=false;
+  }
 }
-function formatTime(time){
- if(!time)return '--:--';
- let [h,m]=time.split(':');h=Number(h);
- return (h%12||12)+':'+m+' '+(h>=12?'م':'ص');
+
+async function handleSession(session){
+  if(!session || !session.user){
+    showAuth();
+    return;
+  }
+
+  currentUser=session.user;
+
+  const {data:profile,error}=await db
+    .from('profiles')
+    .select('id,email,account_type,is_approved')
+    .eq('id',currentUser.id)
+    .single();
+
+  if(error || !profile){
+    showMessage('message','تعذّر تحميل بيانات الحساب. جرّب تسجيل الخروج والدخول مجدداً.','error');
+    return;
+  }
+
+  currentProfile=profile;
+  el('authBox').classList.add('hidden');
+  el('pendingBox').classList.add('hidden');
+  el('appBox').classList.add('hidden');
+
+  if(profile.account_type==='driver' && !profile.is_approved){
+    el('pendingBox').classList.remove('hidden');
+    return;
+  }
+
+  el('appBox').classList.remove('hidden');
+  el('welcome').textContent='أهلاً بك';
+  el('roleLabel').textContent=profile.account_type==='driver'?'حساب سائق معتمد':'حساب راكب';
+
+  if(profile.account_type==='driver'){
+    el('driverSection').classList.remove('hidden');
+    el('passengerSection').classList.add('hidden');
+    await loadDriverRequests();
+    startDriverPolling();
+  }else{
+    el('passengerSection').classList.remove('hidden');
+    el('driverSection').classList.add('hidden');
+    await loadRoutes();
+    await loadMyRequest();
+    startPassengerPolling();
+    setTimeout(initMap,300);
+  }
 }
-function formatDate(value){
- const d=new Date(value);
- if(isNaN(d.getTime()))return 'غير معروف';
- return new Intl.DateTimeFormat('ar-LB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'numeric',minute:'2-digit'}).format(d);
+
+function showAuth(){
+  el('authBox').classList.remove('hidden');
+  el('pendingBox').classList.add('hidden');
+  el('appBox').classList.add('hidden');
 }
-function money(amount,currency){
- if(currency==='LBP')return Math.round(Number(amount)||0).toLocaleString('en-US')+' ل.ل';
- return '$'+(Number(amount)||0).toFixed(2);
+
+async function logout(){
+  stopPolling();
+  await db.auth.signOut();
+  currentUser=null;
+  currentProfile=null;
+  showAuth();
 }
-function selectedCurrency(){
- return document.querySelector('input[name="currency"]:checked').value;
+
+function stopPolling(){
+  if(driverTimer) clearInterval(driverTimer);
+  if(passengerTimer) clearInterval(passengerTimer);
+  driverTimer=null;
+  passengerTimer=null;
 }
-function getFareUsd(){
- return selectedRoute&&Number.isFinite(Number(selectedRoute.fare_usd))?Number(selectedRoute.fare_usd):2.50;
+
+function startDriverPolling(){
+  if(driverTimer) clearInterval(driverTimer);
+  driverTimer=setInterval(loadDriverRequests,15000);
 }
-function updateFare(){
- const currency=selectedCurrency();
- const people=Number($('passengers-input').value)||1;
- const unitUsd=getFareUsd();
- const totalUsd=unitUsd*people;
- const unit=currency==='LBP'?unitUsd*EXCHANGE_RATE:unitUsd;
- const total=currency==='LBP'?totalUsd*EXCHANGE_RATE:totalUsd;
- $('unit-fare').textContent=money(unit,currency);
- $('total-fare').textContent=money(total,currency);
- $('fare-note').textContent=selectedRoute?
-  'السعر لكل راكب: '+money(unit,currency)+' — المجموع لـ '+people+' ركاب.':
-  'اختر خط السير لمعرفة الأجرة. السعر تجريبي وقابل للتعديل.';
+
+function startPassengerPolling(){
+  if(passengerTimer) clearInterval(passengerTimer);
+  passengerTimer=setInterval(loadMyRequest,10000);
 }
-function setDepartureOffset(minutes){
- const d=new Date(Date.now()+minutes*60000);
- $('departure-input').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-}
-function updatePassengerLabel(){
- $('passengers-label').textContent=formatPassengers($('passengers-input').value);
- updateFare();
-}
-function updateCounts(n){$('top-count').textContent=n;$('bottom-count').textContent=n;}
-function showError(message){$('error-banner').textContent=message;$('error-banner').style.display='block';}
-function showSuccess(message){$('success-banner').textContent=message;$('success-banner').style.display='block';}
 
 async function loadRoutes(){
- const pickup=$('pickup-select'),destination=$('destination-select');
- pickup.innerHTML='<option value="">جارٍ تحميل المناطق...</option>';
- destination.innerHTML='<option value="">اختر منطقة الانطلاق أولاً</option>';
- destination.disabled=true;
- try{
-  const {data,error}=await db.from('routes')
-   .select('id,code,name,origin,destination,verification_status,fare_usd')
-   .order('origin',{ascending:true});
-  if(error)throw error;
-  allRoutes=data||[];
-  if(!allRoutes.length){
-   pickup.innerHTML='<option value="">لا توجد خطوط مضافة بعد</option>';
-   $('route-hint').textContent='لم يتم العثور على خطوط في قاعدة البيانات.';
-   return;
+  const select=el('routeSelect');
+  select.innerHTML='<option value="">اختر المسار</option>';
+
+  const {data,error}=await db
+    .from('routes')
+    .select('id,code,name,transport_type,origin,destination,verification_status,fare_usd')
+    .order('created_at',{ascending:true});
+
+  if(error){
+    select.innerHTML='<option value="">تعذّر تحميل المسارات</option>';
+    return;
   }
-  const origins=[...new Set(allRoutes.map(r=>r.origin).filter(Boolean))];
-  pickup.innerHTML='<option value="">اختر منطقة الانطلاق</option>';
-  origins.forEach(origin=>{
-   const option=document.createElement('option');option.value=origin;option.textContent=origin;pickup.appendChild(option);
+
+  routes=data||[];
+
+  routes.forEach(route=>{
+    const option=document.createElement('option');
+    option.value=route.id;
+    option.textContent=(route.name||route.code||'مسار')+
+      (route.verification_status==='verified'?'':' - قيد المراجعة');
+    select.appendChild(option);
   });
-  $('route-hint').textContent='تم تحميل '+allRoutes.length+' خطاً أولياً. بعض الخطوط بحاجة لتأكيد.';
- }catch(err){
-  console.error(err);pickup.innerHTML='<option value="">تعذّر تحميل المناطق</option>';
-  $('route-hint').textContent='خطأ بتحميل الخطوط: '+err.message;
- }
 }
 
-$('pickup-select').addEventListener('change',()=>{
- const origin=$('pickup-select').value,destination=$('destination-select');
- selectedRoute=null;updateFare();
- destination.innerHTML='<option value="">اختر الوجهة</option>';
- if(!origin){
-  destination.disabled=true;$('route-hint').textContent='اختر منطقة الانطلاق أولاً.';return;
- }
- const matching=allRoutes.filter(r=>r.origin===origin);
- const destinations=[...new Set(matching.map(r=>r.destination).filter(Boolean))];
- destinations.forEach(dest=>{
-  const option=document.createElement('option');option.value=dest;option.textContent=dest;destination.appendChild(option);
- });
- destination.disabled=destinations.length===0;
- $('route-hint').textContent=destinations.length?'توجد '+destinations.length+' وجهة متاحة من '+origin+'.':'لا توجد وجهات مسجلة من هذه المنطقة حالياً.';
-});
-$('destination-select').addEventListener('change',()=>{
- const origin=$('pickup-select').value,dest=$('destination-select').value;
- selectedRoute=allRoutes.find(r=>r.origin===origin&&r.destination===dest)||null;
- if(selectedRoute){
-  $('route-hint').textContent=selectedRoute.name+' — يرجى التأكد من السعر والخط مع السائقين.';
- }
- updateFare();
-});
-
-document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
-function switchTab(tab){
- const passenger=tab==='passenger';
- $('passenger-section').classList.toggle('hidden',!passenger);
- $('driver-section').classList.toggle('hidden',passenger);
- document.querySelectorAll('[data-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===tab));
- if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}
- if(!passenger){
-  requestDriverNotifications();loadDriverRequests();
-  refreshTimer=setInterval(()=>{if(!$('driver-section').classList.contains('hidden'))loadDriverRequests();},15000);
-  setTimeout(()=>map.invalidateSize(),250);
- }
-}
-
-$('btn-minus').addEventListener('click',()=>{
- $('passengers-input').value=Math.max(1,Number($('passengers-input').value)-1);updatePassengerLabel();
-});
-$('btn-plus').addEventListener('click',()=>{
- $('passengers-input').value=Math.min(14,Number($('passengers-input').value)+1);updatePassengerLabel();
-});
-document.querySelectorAll('input[name="currency"]').forEach(el=>el.addEventListener('change',updateFare));
-
-document.querySelectorAll('.chip').forEach(chip=>chip.addEventListener('click',()=>{
- document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
- chip.classList.add('active');setDepartureOffset(Number(chip.dataset.offset));
-}));
-$('departure-input').addEventListener('input',()=>document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active')));
-
-$('passenger-form').addEventListener('submit',async e=>{
- e.preventDefault();
- $('success-banner').style.display='none';$('error-banner').style.display='none';
- if(!selectedRoute){showError('يرجى اختيار منطقة الانطلاق والوجهة من القائمة.');return;}
- const btn=$('submit-btn');btn.disabled=true;btn.textContent='جارٍ إرسال الطلب...';
- const paymentMethod=document.querySelector('input[name="payment-method"]:checked').value;
- const currency=selectedCurrency();
- const people=Number($('passengers-input').value);
- const fareUsd=getFareUsd();
- const totalUsd=fareUsd*people;
- const fareAmount=currency==='LBP'?Math.round(totalUsd*EXCHANGE_RATE):Number(totalUsd.toFixed(2));
- const ride={
-  from_area:selectedRoute.origin,
-  to_area:selectedRoute.destination,
-  route_id:selectedRoute.id,
-  people:people,
-  departure:$('departure-input').value,
-  pickup_lat:selectedLat,
-  pickup_lng:selectedLng,
-  payment_method:paymentMethod,
-  fare_usd:Number(totalUsd.toFixed(2)),
-  fare_amount:fareAmount,
-  fare_currency:currency,
-  status:'new'
- };
- try{
-  const {data,error}=await db.from('ride_requests').insert([ride]).select('id').single();
-  if(error)throw error;
-  if(!data||!data.id)throw new Error('لم يتم استلام رقم الطلب.');
-  localStorage.setItem(MY_REQUEST_KEY,String(data.id));
-  showSuccess('تم إرسال طلبك بنجاح! المبلغ: '+money(fareAmount,currency)+'. سيظهر طلبك للسائقين.');
-  $('passenger-form').reset();
-  $('passengers-input').value='1';updatePassengerLabel();
-  selectedRoute=null;
-  $('destination-select').innerHTML='<option value="">اختر منطقة الانطلاق أولاً</option>';
-  $('destination-select').disabled=true;
-  $('route-hint').textContent='اختر الانطلاق لتظهر الوجهات المتاحة.';
-  setDepartureOffset(0);
-  selectedLat=null;selectedLng=null;
-  if(pickupMarker){map.removeLayer(pickupMarker);pickupMarker=null;}
-  $('map-status').textContent='لم يتم تحديد الموقع بعد.';
-  map.setView([33.68,35.45],9);
-  document.querySelectorAll('.chip').forEach((x,i)=>x.classList.toggle('active',i===0));
+function routeChanged(){
+  const route=routes.find(r=>r.id===el('routeSelect').value);
+  if(!route) return;
+  el('pickup').value=route.origin||'';
+  el('destination').value=route.destination||'';
+  currentFare=Number(route.fare_usd)||DEFAULT_FARE;
   updateFare();
-  await loadMyRequest();await updateDriverCount();
- }catch(err){
-  console.error(err);showError('تعذّر إرسال الطلب: '+(err.message||'تحقق من الاتصال والصلاحيات.'));
- }finally{
-  btn.disabled=false;btn.textContent='إرسال طلب الفان ✓';
- }
-});
+}
+
+function changePeople(amount){
+  const input=el('people');
+  input.value=Math.max(1,Math.min(8,(Number(input.value)||1)+amount));
+  updateFare();
+}
+
+function updateFare(){
+  const people=Math.max(1,Number(el('people').value)||1);
+  const currency=el('currency').value;
+  const total=currentFare*people;
+  if(currency==='LBP'){
+    el('fareDisplay').textContent=Math.round(total*EXCHANGE_RATE).toLocaleString('en-US')+' ل.ل';
+  }else{
+    el('fareDisplay').textContent=total.toFixed(2)+' $';
+  }
+}
+
+function initMap(){
+  if(map || !el('map')) return;
+  map=L.map('map').setView([33.75,35.48],11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'&copy; OpenStreetMap'
+  }).addTo(map);
+
+  map.on('click',e=>{
+    setPickupLocation(e.latlng.lat,e.latlng.lng);
+  });
+}
+
+function setPickupLocation(lat,lng){
+  pickupLat=lat;
+  pickupLng=lng;
+  if(!map) initMap();
+  if(pickupMarker) pickupMarker.setLatLng([lat,lng]);
+  else pickupMarker=L.marker([lat,lng]).addTo(map);
+  map.setView([lat,lng],15);
+}
+
+function getMyLocation(){
+  if(!navigator.geolocation){
+    showMessage('passengerMessage','جهازك لا يدعم تحديد الموقع.','error');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(position=>{
+    setPickupLocation(position.coords.latitude,position.coords.longitude);
+    showMessage('passengerMessage','تم تحديد موقعك.','success');
+  },()=>{
+    showMessage('passengerMessage','لم نتمكن من تحديد الموقع. تأكد من صلاحية GPS.','error');
+  },{enableHighAccuracy:true,timeout:12000});
+}
+
+async function sendRequest(){
+  if(!currentUser) return;
+
+  const pickup=el('pickup').value.trim();
+  const destination=el('destination').value.trim();
+  const routeId=el('routeSelect').value||null;
+  const people=Math.max(1,Math.min(8,Number(el('people').value)||1));
+  const currency=el('currency').value;
+  const fareUsd=currentFare;
+  const fareAmount=currency==='LBP'
+    ? Math.round(fareUsd*EXCHANGE_RATE)
+    : fareUsd;
+
+  if(!pickup || !destination){
+    showMessage('passengerMessage','أدخل منطقة الانطلاق والوجهة.','error');
+    return;
+  }
+
+  el('sendButton').disabled=true;
+  showMessage('passengerMessage','جارٍ إرسال الطلب...');
+
+  const request={
+    user_id:currentUser.id,
+    from_area:pickup,
+    to_area:destination,
+    people,
+    departure:el('departure').value,
+    status:'new',
+    pickup_lat:pickupLat,
+    pickup_lng:pickupLng,
+    payment_method:el('payment').value,
+    route_id:routeId,
+    fare_usd:fareUsd,
+    fare_amount:fareAmount,
+    fare_currency:currency
+  };
+
+  try{
+    const {data,error}=await db
+      .from('ride_requests')
+      .insert(request)
+      .select()
+      .single();
+
+    if(error) throw error;
+
+    showMessage('passengerMessage','تم إرسال طلبك بنجاح!','success');
+    await loadMyRequest();
+  }catch(err){
+    showMessage('passengerMessage','لم يتم إرسال الطلب: '+err.message,'error');
+  }finally{
+    el('sendButton').disabled=false;
+  }
+}
+
+function statusText(status){
+  const labels={
+    new:'بانتظار سائق',
+    accepted:'تم قبول الطلب',
+    completed:'اكتمل المشوار',
+    cancelled:'ملغي'
+  };
+  return labels[status]||status;
+}
+
+function paymentText(method){
+  return {cash:'كاش',wish:'Wish Money',omt:'OMT'}[method]||method||'غير محدد';
+}
+
+function formatFare(row){
+  const amount=Number(row.fare_amount||row.fare_usd||DEFAULT_FARE);
+  const currency=row.fare_currency||'USD';
+  return currency==='LBP'
+    ? amount.toLocaleString('en-US')+' ل.ل'
+    : amount.toFixed(2)+' $';
+}
 
 async function loadMyRequest(){
- const id=localStorage.getItem(MY_REQUEST_KEY);
- if(!id){$('my-request').classList.add('hidden');return;}
- try{
-  const {data,error}=await db.from('ride_requests').select('id,status,from_area,to_area').eq('id',id).maybeSingle();
-  if(error)throw error;
-  if(!data){$('my-request').classList.add('hidden');return;}
-  $('my-request').classList.remove('hidden');
-  const messages={new:'طلبك قيد الانتظار. السائقون يستطيعون رؤيته.',accepted:'تم قبول طلبك من أحد السائقين.',completed:'تم إنهاء الرحلة.',cancelled:'تم إلغاء الطلب.'};
-  $('my-request-status').textContent=messages[data.status]||data.status;
-  $('cancel-my-request').classList.toggle('hidden',data.status!=='new');
- }catch(err){console.error('My request error:',err);}
-}
-$('cancel-my-request').addEventListener('click',async()=>{
- const id=localStorage.getItem(MY_REQUEST_KEY);if(!id)return;
- if(!confirm('هل أنت متأكد أنك تريد إلغاء طلب الرحلة؟'))return;
- const btn=$('cancel-my-request');btn.disabled=true;btn.textContent='جارٍ الإلغاء...';
- try{
-  const {data,error}=await db.from('ride_requests').update({status:'cancelled'}).eq('id',id).eq('status','new').select('id').maybeSingle();
-  if(error)throw error;
-  if(!data)throw new Error('الطلب لم يعد جديداً، ربما قبله سائق أو تم تغييره.');
-  $('my-request-status').textContent='تم إلغاء طلبك.';btn.classList.add('hidden');await updateDriverCount();
- }catch(err){alert('تعذّر إلغاء الطلب: '+err.message);}
- finally{btn.disabled=false;btn.textContent='إلغاء طلب الرحلة';}
-});
+  if(!currentUser) return;
 
-function infoBox(label,value){
- const box=document.createElement('div');box.className='info';
- const small=document.createElement('small');small.textContent=label;
- const strong=document.createElement('strong');strong.textContent=value??'غير متوفر';
- box.append(small,strong);return box;
+  const {data,error}=await db
+    .from('ride_requests')
+    .select('*')
+    .eq('user_id',currentUser.id)
+    .order('created_at',{ascending:false})
+    .limit(1);
+
+  if(error){
+    el('myRequest').textContent='تعذّر تحميل طلبك.';
+    return;
+  }
+
+  if(!data || !data.length){
+    el('myRequest').innerHTML='<p class="small">لا يوجد طلب حالي.</p>';
+    return;
+  }
+
+  const r=data[0];
+  el('myRequest').innerHTML=`
+    <div class="request">
+      <h3>${escapeHtml(r.from_area)} ← ${escapeHtml(r.to_area)}</h3>
+      <p>الركاب: ${r.people}</p>
+      <p>الموعد: ${escapeHtml(r.departure||'')}</p>
+      <p>السعر: ${formatFare(r)}</p>
+      <p>الدفع: ${paymentText(r.payment_method)}</p>
+      <p><span class="pill">${statusText(r.status)}</span></p>
+      ${r.status==='new'?'<button class="secondary" onclick="cancelMyRequest(\''+r.id+'\')">إلغاء الطلب</button>':''}
+    </div>`;
 }
-function addAction(card,text,className,callback){
- const btn=document.createElement('button');btn.type='button';btn.className='action '+className;btn.textContent=text;
- btn.addEventListener('click',()=>callback(btn));card.appendChild(btn);
-}
-async function changeRequestStatus(id,newStatus,button){
- const oldText=button.textContent;button.disabled=true;button.textContent='جارٍ التحديث...';
- try{
-  let query=db.from('ride_requests').update({status:newStatus}).eq('id',id);
-  if(newStatus==='accepted')query=query.eq('status','new');
-  else if(newStatus==='completed')query=query.eq('status','accepted');
-  else query=query.eq('status','new');
-  const {data,error}=await query.select('id').maybeSingle();
-  if(error)throw error;
-  if(!data)throw new Error('لم يتم تغيير حالة الطلب. ربما قام سائق آخر بتغييره.');
-  await loadDriverRequests();await updateDriverCount();await loadMyRequest();
- }catch(err){alert('تعذّر تحديث الطلب: '+err.message);button.disabled=false;button.textContent=oldText;}
+
+async function cancelMyRequest(id){
+  if(!confirm('هل تريد إلغاء الطلب؟')) return;
+  const {error}=await db
+    .from('ride_requests')
+    .update({status:'cancelled'})
+    .eq('id',id)
+    .eq('user_id',currentUser.id)
+    .eq('status','new');
+
+  if(error){
+    alert('تعذّر إلغاء الطلب: '+error.message);
+    return;
+  }
+  await loadMyRequest();
 }
 
 async function loadDriverRequests(){
- $('driver-status').textContent='جارٍ تحميل الطلبات...';
- const cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
- try{
-  const {data,error}=await db.from('ride_requests')
-   .select('id,from_area,to_area,people,departure,status,created_at,pickup_lat,pickup_lng,payment_method,fare_amount,fare_currency,fare_usd')
-   .in('status',['new','accepted']).gte('created_at',cutoff).order('created_at',{ascending:false});
-  if(error)throw error;
-  const rows=data||[];
-  if(!firstDriverLoad){
-   const newRequests=rows.filter(r=>r.status==='new'&&!knownRequestIds.has(String(r.id)));
-   if(newRequests.length){playVanHorn();showNewRequestNotification();}
+  if(!currentUser || !currentProfile ||
+     currentProfile.account_type!=='driver' ||
+     !currentProfile.is_approved) return;
+
+  const {data,error}=await db
+    .from('ride_requests')
+    .select('*')
+    .in('status',['new','accepted'])
+    .order('created_at',{ascending:false});
+
+  if(error){
+    showMessage('driverMessage','تعذّر تحميل الطلبات: '+error.message,'error');
+    return;
   }
-  knownRequestIds=new Set(rows.map(r=>String(r.id)));firstDriverLoad=false;
-  renderRequests(rows);
- }catch(err){
-  console.error(err);$('requests-container').innerHTML='';$('driver-status').textContent='تعذّر تحميل الطلبات';
-  const box=document.createElement('div');box.className='empty';box.textContent='خطأ بالاتصال: '+err.message;$('requests-container').appendChild(box);
- }
+
+  const requests=data||[];
+  const newIds=new Set(requests.filter(r=>r.status==='new').map(r=>r.id));
+
+  if(lastDriverRequestIds.size){
+    const hasNew=[...newIds].some(id=>!lastDriverRequestIds.has(id));
+    if(hasNew) playVanHorn();
+  }
+  lastDriverRequestIds=newIds;
+
+  const container=el('requestsContainer');
+  if(!requests.length){
+    container.innerHTML='<p class="small">لا توجد طلبات حالياً.</p>';
+    return;
+  }
+
+  container.innerHTML=requests.map(r=>{
+    const isMine=r.driver_id===currentUser.id;
+    const mapLink=(r.pickup_lat && r.pickup_lng)
+      ? `https://www.google.com/maps?q=${r.pickup_lat},${r.pickup_lng}`
+      : '';
+
+    let action='';
+    if(r.status==='new'){
+      action=`<button class="primary" onclick="changeRequestStatus('${r.id}','accepted')">قبول الطلب</button>`;
+    }else if(r.status==='accepted' && isMine){
+      action=`<button class="primary" onclick="changeRequestStatus('${r.id}','completed')">إنهاء المشوار</button>`;
+    }else if(r.status==='accepted'){
+      action='<span class="pill">قبله سائق آخر</span>';
+    }
+
+    return `
+    <div class="request">
+      <h3>${escapeHtml(r.from_area)} ← ${escapeHtml(r.to_area)}</h3>
+      <p>عدد الركاب: ${r.people}</p>
+      <p>الموعد: ${escapeHtml(r.departure||'')}</p>
+      <p>السعر: ${formatFare(r)}</p>
+      <p>طريقة الدفع: ${paymentText(r.payment_method)}</p>
+      <p>الحالة: <span class="pill">${statusText(r.status)}</span></p>
+      ${mapLink?`<p><a href="${mapLink}" target="_blank" rel="noopener">فتح موقع الراكب على الخريطة</a></p>`:''}
+      ${action}
+    </div>`;
+  }).join('');
 }
 
-function renderRequests(rows){
- const container=$('requests-container');container.innerHTML='';
- updateCounts(rows.filter(r=>r.status==='new').length);
- if(!rows.length){
-  $('driver-status').textContent='لا توجد طلبات حالياً';
-  const empty=document.createElement('div');empty.className='empty';
-  empty.textContent='لا توجد طلبات جديدة أو رحلات مقبولة خلال آخر 24 ساعة.';
-  container.appendChild(empty);return;
- }
- $('driver-status').textContent='الطلبات النشطة: '+rows.length;
- rows.forEach(req=>{
-  const card=document.createElement('article');card.className='request';
-  const top=document.createElement('div');top.className='top';
-  const route=document.createElement('div');route.className='routeText';route.textContent=req.from_area+' ⟵ '+req.to_area;
-  const tag=document.createElement('span');tag.className='tag';tag.textContent=formatPassengers(req.people);
-  top.append(route,tag);
-  const paymentLabels={cash:'💵 كاش للسائق',wish:'🟣 Wish Money',omt:'🟠 OMT'};
-  const currency=req.fare_currency||'USD';
-  const amount=req.fare_amount!=null?money(req.fare_amount,currency):'غير محدد';
-  const grid=document.createElement('div');grid.className='grid';
-  grid.append(
-   infoBox('نقطة الانطلاق',req.from_area),
-   infoBox('الوجهة',req.to_area),
-   infoBox('عدد الركاب',formatPassengers(req.people)),
-   infoBox('وقت المغادرة',formatTime(req.departure)),
-   infoBox('طريقة الدفع',paymentLabels[req.payment_method]||'💵 كاش للسائق'),
-   infoBox('المبلغ الإجمالي',amount),
-   infoBox('تاريخ الطلب',formatDate(req.created_at))
-  );
-  card.append(top,grid);
-  const status=document.createElement('div');status.className='status';
-  status.textContent=req.status==='accepted'?'🟢 تم قبول الرحلة':'🟠 طلب جديد';card.appendChild(status);
-  if(req.pickup_lat!=null&&req.pickup_lng!=null){
-   const lat=Number(req.pickup_lat),lng=Number(req.pickup_lng);
-   if(Number.isFinite(lat)&&Number.isFinite(lng)){
-    const mapLink=document.createElement('a');mapLink.className='link';mapLink.target='_blank';mapLink.rel='noopener noreferrer';
-    mapLink.href='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lng+'#map=17/'+lat+'/'+lng;
-    mapLink.textContent='📍 افتح موقع الراكب على الخريطة';
-    const directions=document.createElement('a');directions.className='link directions';directions.target='_blank';directions.rel='noopener noreferrer';
-    directions.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lng)+'&travelmode=driving&dir_action=navigate';
-    directions.textContent='🧭 ابدأ الاتجاهات إلى الراكب';card.append(mapLink,directions);
-   }
+async function changeRequestStatus(id,newStatus){
+  if(!currentUser) return;
+
+  const changes={status:newStatus};
+  if(newStatus==='accepted'){
+    changes.driver_id=currentUser.id;
+  }
+
+  const {error}=await db
+    .from('ride_requests')
+    .update(changes)
+    .eq('id',id)
+    .eq('status',newStatus==='accepted'?'new':'accepted');
+
+  if(error){
+    alert('تعذّر تحديث الطلب: '+error.message);
+    return;
+  }
+
+  await loadDriverRequests();
+}
+
+function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[ch]));
+}
+
+function playVanHorn(){
+  try{
+    const AudioContext=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AudioContext();
+    const oscillator=ctx.createOscillator();
+    const gain=ctx.createGain();
+    oscillator.type='square';
+    oscillator.frequency.setValueAtTime(420,ctx.currentTime);
+    oscillator.frequency.setValueAtTime(520,ctx.currentTime+0.18);
+    gain.gain.setValueAtTime(0.12,ctx.currentTime);
+    gain.gain.setValueAtTime(0,ctx.currentTime+0.55);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start();
+    oscillator.stop(ctx.currentTime+0.6);
+  }catch(e){}
+}
+
+async function enableNotifications(){
+  if(!('Notification' in window)){
+    alert('التنبيهات غير مدعومة بهذا المتصفح.');
+    return;
+  }
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){
+    new Notification('WEN EL VAN',{body:'تم تفعيل التنبيهات أثناء استخدام التطبيق.'});
   }else{
-   const noLoc=document.createElement('p');noLoc.className='hint';noLoc.textContent='لم يحدد الراكب موقعه على الخريطة.';card.appendChild(noLoc);
+    alert('لم يتم السماح بالتنبيهات.');
   }
-  if(req.status==='new')addAction(card,'✓ قبول الطلب','accept',btn=>changeRequestStatus(req.id,'accepted',btn));
-  else if(req.status==='accepted')addAction(card,'✓ إنهاء الرحلة','finish',btn=>changeRequestStatus(req.id,'completed',btn));
-  container.appendChild(card);
- });
 }
 
-async function updateDriverCount(){
- try{
-  const cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
-  const {count,error}=await db.from('ride_requests').select('*',{count:'exact',head:true}).eq('status','new').gte('created_at',cutoff);
-  if(error)throw error;updateCounts(count||0);
- }catch(err){console.error('Count error:',err);}
-}
-
-$('refresh-btn').addEventListener('click',()=>{
- requestDriverNotifications();loadDriverRequests();
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){
+    stopPolling();
+    currentUser=null;
+    currentProfile=null;
+    showAuth();
+  }
 });
 
-setDepartureOffset(0);
-updatePassengerLabel();
-loadRoutes();
-updateDriverCount();
-loadMyRequest();
-setTimeout(()=>map.invalidateSize(),300);
-
-// تحديث حالة طلب الراكب تلقائياً كل 10 ثوانٍ
-setInterval(()=>{
- if(!$('passenger-section').classList.contains('hidden')){
-  loadMyRequest();
- }
-},10000);
-
+(async function startApp(){
+  const {data,error}=await db.auth.getSession();
+  if(error){
+    showAuth();
+    return;
+  }
+  if(data.session){
+    await handleSession(data.session);
+  }else{
+    showAuth();
+  }
+})();
 </script>
 </body>
 </html>
