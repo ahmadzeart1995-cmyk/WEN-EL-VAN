@@ -81,7 +81,7 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
    <div class="logo">🚐</div>
    <div><h1>WEN EL VAN | وين الفان</h1><p class="sub">خدمة الفانات في لبنان</p></div>
   </div>
-  <div class="route">جدرا ⟵ كولا</div>
+  <div class="route">كل لبنان 🇱🇧</div>
  </div>
 </header>
 
@@ -93,24 +93,22 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
 
  <section id="passenger-section" class="card">
   <h2>طلب رحلة فان</h2>
-  <p class="subtitle">أدخل تفاصيل رحلتك من جدرا إلى كولا.</p>
+  <p class="subtitle">اختر منطقة الانطلاق والوجهة من الخطوط المتاحة.</p>
 
   <form id="passenger-form">
    <div class="group">
     <label for="pickup-select">منطقة الانطلاق</label>
     <select id="pickup-select" class="control" required>
-     <option>جدرا - الطريق العام</option>
-     <option>جدرا - مفرق البلدة</option>
-     <option>جدرا - الساحة</option>
-     <option>جدرا - قرب البلدية</option>
+     <option value="">جارٍ تحميل المناطق...</option>
     </select>
    </div>
 
    <div class="group">
     <label for="destination-select">الوجهة</label>
-    <select id="destination-select" class="control">
-     <option value="كولا">كولا (بيروت)</option>
+    <select id="destination-select" class="control" required disabled>
+     <option value="">اختر منطقة الانطلاق أولاً</option>
     </select>
+    <p class="hint" id="route-hint">اختر الانطلاق لتظهر الوجهات المتاحة.</p>
    </div>
 
    <div class="group">
@@ -185,8 +183,10 @@ const $=id=>document.getElementById(id);
 const MY_REQUEST_KEY='wen_el_van_my_request';
 
 let selectedLat=null,selectedLng=null,pickupMarker=null,refreshTimer=null;
+let allRoutes=[];
+let selectedRoute=null;
 
-const map=L.map('map').setView([33.68,35.45],12);
+const map=L.map('map').setView([33.68,35.45],9);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
  maxZoom:19,attribution:'&copy; OpenStreetMap'
 }).addTo(map);
@@ -275,6 +275,92 @@ function showSuccess(message){
  $('success-banner').style.display='block';
 }
 
+// تحميل الخطوط من Supabase
+async function loadRoutes(){
+ const pickup=$('pickup-select');
+ const destination=$('destination-select');
+
+ pickup.innerHTML='<option value="">جارٍ تحميل المناطق...</option>';
+ destination.innerHTML='<option value="">اختر منطقة الانطلاق أولاً</option>';
+ destination.disabled=true;
+
+ try{
+  const {data,error}=await db.from('routes')
+   .select('id,code,name,origin,destination,verification_status')
+   .order('origin',{ascending:true});
+
+  if(error)throw error;
+
+  allRoutes=data||[];
+
+  if(!allRoutes.length){
+   pickup.innerHTML='<option value="">لا توجد خطوط مضافة بعد</option>';
+   $('route-hint').textContent='لم يتم العثور على خطوط في قاعدة البيانات.';
+   return;
+  }
+
+  const origins=[...new Set(allRoutes.map(r=>r.origin).filter(Boolean))];
+  pickup.innerHTML='<option value="">اختر منطقة الانطلاق</option>';
+
+  origins.forEach(origin=>{
+   const option=document.createElement('option');
+   option.value=origin;
+   option.textContent=origin;
+   pickup.appendChild(option);
+  });
+
+  $('route-hint').textContent='تم تحميل '+allRoutes.length+' خطاً أولياً. بعض الخطوط بحاجة لتأكيد.';
+ }catch(err){
+  console.error('Routes error:',err);
+  pickup.innerHTML='<option value="">تعذّر تحميل المناطق</option>';
+  $('route-hint').textContent='خطأ بتحميل الخطوط: '+err.message;
+ }
+}
+
+// عند اختيار الانطلاق، نعرض الوجهات المرتبطة به فقط
+$('pickup-select').addEventListener('change',()=>{
+ const origin=$('pickup-select').value;
+ const destination=$('destination-select');
+
+ selectedRoute=null;
+ destination.innerHTML='<option value="">اختر الوجهة</option>';
+
+ if(!origin){
+  destination.disabled=true;
+  $('route-hint').textContent='اختر منطقة الانطلاق أولاً.';
+  return;
+ }
+
+ const matching=allRoutes.filter(r=>r.origin===origin);
+ const destinations=[...new Set(matching.map(r=>r.destination).filter(Boolean))];
+
+ destinations.forEach(dest=>{
+  const option=document.createElement('option');
+  option.value=dest;
+  option.textContent=dest;
+  destination.appendChild(option);
+ });
+
+ destination.disabled=destinations.length===0;
+ $('route-hint').textContent=destinations.length?
+  'توجد '+destinations.length+' وجهة متاحة من '+origin+'.':
+  'لا توجد وجهات مسجلة من هذه المنطقة حالياً.';
+});
+
+$('destination-select').addEventListener('change',()=>{
+ const origin=$('pickup-select').value;
+ const dest=$('destination-select').value;
+
+ selectedRoute=allRoutes.find(r=>
+  r.origin===origin&&r.destination===dest
+ )||null;
+
+ if(selectedRoute){
+  $('route-hint').textContent=
+   selectedRoute.name+' — الخط بحاجة لتأكيد ميداني قبل اعتماده.';
+ }
+});
+
 document.querySelectorAll('[data-tab]').forEach(btn=>{
  btn.addEventListener('click',()=>switchTab(btn.dataset.tab));
 });
@@ -326,13 +412,19 @@ $('passenger-form').addEventListener('submit',async e=>{
  $('success-banner').style.display='none';
  $('error-banner').style.display='none';
 
+ if(!selectedRoute){
+  showError('يرجى اختيار منطقة الانطلاق والوجهة من القائمة.');
+  return;
+ }
+
  const btn=$('submit-btn');
  btn.disabled=true;
  btn.textContent='جارٍ إرسال الطلب...';
 
  const ride={
-  from_area:$('pickup-select').value,
-  to_area:$('destination-select').value,
+  from_area:selectedRoute.origin,
+  to_area:selectedRoute.destination,
+  route_id:selectedRoute.id,
   people:Number($('passengers-input').value),
   departure:$('departure-input').value,
   pickup_lat:selectedLat,
@@ -352,13 +444,18 @@ $('passenger-form').addEventListener('submit',async e=>{
   $('passenger-form').reset();
   $('passengers-input').value='1';
   updatePassengerLabel();
-  setDepartureOffset(0);
 
+  selectedRoute=null;
+  $('destination-select').innerHTML='<option value="">اختر منطقة الانطلاق أولاً</option>';
+  $('destination-select').disabled=true;
+  $('route-hint').textContent='اختر الانطلاق لتظهر الوجهات المتاحة.';
+
+  setDepartureOffset(0);
   selectedLat=null;
   selectedLng=null;
   if(pickupMarker){map.removeLayer(pickupMarker);pickupMarker=null;}
   $('map-status').textContent='لم يتم تحديد الموقع بعد.';
-  map.setView([33.68,35.45],12);
+  map.setView([33.68,35.45],9);
 
   document.querySelectorAll('.chip').forEach((x,i)=>x.classList.toggle('active',i===0));
   await loadMyRequest();
@@ -400,7 +497,6 @@ async function loadMyRequest(){
    cancelled:'تم إلغاء الطلب.'
   };
   $('my-request-status').textContent=messages[data.status]||data.status;
-
   $('cancel-my-request').classList.toggle('hidden',data.status!=='new');
  }catch(err){
   console.error('My request error:',err);
@@ -612,6 +708,7 @@ $('refresh-btn').addEventListener('click',loadDriverRequests);
 
 setDepartureOffset(0);
 updatePassengerLabel();
+loadRoutes();
 updateDriverCount();
 loadMyRequest();
 setTimeout(()=>map.invalidateSize(),300);
