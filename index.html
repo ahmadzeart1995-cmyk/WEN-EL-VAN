@@ -38,6 +38,9 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
 .times{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .chip{border:1px solid var(--b);background:var(--l);color:var(--d);padding:8px 12px;border-radius:30px;font-weight:700}
 .chip.active{background:var(--p);color:white}
+.payment-options{display:grid;gap:9px}
+.payment-options label{display:flex;align-items:center;gap:10px;padding:12px;border:1.5px solid var(--b);border-radius:12px;background:var(--bg);margin:0}
+.payment-options input{width:19px;height:19px;accent-color:var(--p)}
 .submit,.gps{width:100%;min-height:52px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--p),var(--d));color:white;font-size:1rem;font-weight:800}
 .submit:disabled{opacity:.6}
 .banner{display:none;margin-top:12px;padding:12px;border-radius:12px;text-align:center;font-weight:700}
@@ -126,6 +129,17 @@ label{display:block;font-weight:700;margin-bottom:8px;font-size:.9rem}
     </div>
     <input type="hidden" id="passengers-input" value="1">
    </div>
+
+   <div class="group">
+    <label>💳 طريقة الدفع</label>
+    <div class="payment-options">
+     <label><input type="radio" name="payment-method" value="cash" checked> 💵 كاش للسائق</label>
+     <label><input type="radio" name="payment-method" value="wish"> 🟣 Wish Money</label>
+     <label><input type="radio" name="payment-method" value="omt"> 🟠 OMT</label>
+    </div>
+    <p class="hint">اختر طريقة الدفع المناسبة لك. يتم إظهار اختيارك للسائق.</p>
+   </div>
+
    <div class="group">
     <label for="departure-input">وقت المغادرة</label>
     <div class="times">
@@ -179,7 +193,6 @@ let selectedLat=null,selectedLng=null,pickupMarker=null,refreshTimer=null;
 let allRoutes=[];
 let selectedRoute=null;
 
-/* صوت زمور الفان والتنبيه */
 let knownRequestIds=new Set();
 let firstDriverLoad=true;
 let hornAudio=null;
@@ -205,16 +218,13 @@ function playVanHorn(){
   [0,0.38].forEach(delay=>{
    const osc=ctx.createOscillator();
    const gain=ctx.createGain();
-
    osc.type='sawtooth';
    osc.frequency.setValueAtTime(390,ctx.currentTime+delay);
    osc.frequency.setValueAtTime(330,ctx.currentTime+delay+0.13);
-
    gain.gain.setValueAtTime(0,ctx.currentTime+delay);
    gain.gain.linearRampToValueAtTime(0.18,ctx.currentTime+delay+0.04);
    gain.gain.setValueAtTime(0.18,ctx.currentTime+delay+0.20);
    gain.gain.linearRampToValueAtTime(0,ctx.currentTime+delay+0.30);
-
    osc.connect(gain);
    gain.connect(ctx.destination);
    osc.start(ctx.currentTime+delay);
@@ -477,6 +487,8 @@ $('passenger-form').addEventListener('submit',async e=>{
  btn.disabled=true;
  btn.textContent='جارٍ إرسال الطلب...';
 
+ const paymentMethod=document.querySelector('input[name="payment-method"]:checked').value;
+
  const ride={
   from_area:selectedRoute.origin,
   to_area:selectedRoute.destination,
@@ -485,6 +497,7 @@ $('passenger-form').addEventListener('submit',async e=>{
   departure:$('departure-input').value,
   pickup_lat:selectedLat,
   pickup_lng:selectedLng,
+  payment_method:paymentMethod,
   status:'new'
  };
 
@@ -642,7 +655,7 @@ async function loadDriverRequests(){
 
  try{
   const {data,error}=await db.from('ride_requests')
-   .select('id,from_area,to_area,people,departure,status,created_at,pickup_lat,pickup_lng')
+   .select('id,from_area,to_area,people,departure,status,created_at,pickup_lat,pickup_lng,payment_method')
    .in('status',['new','accepted'])
    .gte('created_at',cutoff)
    .order('created_at',{ascending:false});
@@ -651,7 +664,6 @@ async function loadDriverRequests(){
 
   const rows=data||[];
 
-  // لا يصدر صوت عند أول تحميل؛ فقط عند اكتشاف طلب جديد بعد ذلك
   if(!firstDriverLoad){
    const newRequests=rows.filter(r=>
     r.status==='new'&&!knownRequestIds.has(String(r.id))
@@ -711,12 +723,20 @@ function renderRequests(rows){
   tag.textContent=formatPassengers(req.people);
   top.append(route,tag);
 
+  const paymentLabels={
+   cash:'💵 كاش للسائق',
+   wish:'🟣 Wish Money',
+   omt:'🟠 OMT'
+  };
+
   const grid=document.createElement('div');
   grid.className='grid';
   grid.append(
    infoBox('نقطة الانطلاق',req.from_area),
    infoBox('الوجهة',req.to_area),
+   infoBox('عدد الركاب',formatPassengers(req.people)),
    infoBox('وقت المغادرة',formatTime(req.departure)),
+   infoBox('طريقة الدفع',paymentLabels[req.payment_method]||'💵 كاش للسائق'),
    infoBox('تاريخ الطلب',formatDate(req.created_at))
   );
   card.append(top,grid);
