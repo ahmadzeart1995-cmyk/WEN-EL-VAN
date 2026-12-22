@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -117,16 +116,8 @@ button,select,input{font-family:inherit}
 
    <div class="form-group">
     <label class="form-label">📍 موقعك على الخريطة</label>
-const directions = document.createElement('a');
-directions.className = 'map-link';
-directions.target = '_blank';
-directions.rel = 'noopener noreferrer';
-directions.href =
- 'https://www.google.com/maps/dir/?api=1&destination=' +
- lat + ',' + lng;
-directions.textContent = '🧭 ابدأ الوصول إلى الراكب';
-card.appendChild(directions);  
-    <div class="map-box">
+  
+     <div class="map-box">
      <div id="map"></div>
      <button type="button" id="locate-me" class="gps-btn">📍 تحديد موقعي الحالي GPS</button>
      <p class="map-hint">اضغط على الخريطة لتحديد نقطة انطلاقك، أو اضغط زر GPS لتحديد موقعك تلقائياً.</p>
