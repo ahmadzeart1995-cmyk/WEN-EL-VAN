@@ -11,51 +11,52 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f5f2;font-family:'Cairo',sans-serif;color:#202124}
+body{margin:0;background:#fff9e6;font-family:'Cairo',sans-serif;color:#292018}
 button,input,select{font:inherit}
-header{background:#facc15;color:#171717;padding:20px 16px;text-align:center;border-bottom:4px solid #171717}
+header{background:#facc15;color:#b91c1c;padding:20px 16px;text-align:center;border-bottom:5px solid #dc2626}
 header h1{margin:0;font-size:27px;font-weight:800}
-header p{margin:3px 0 0;font-size:13px;font-weight:700}
-.logoMark{display:inline-flex;background:#171717;color:#facc15;padding:4px 10px;border-radius:8px;margin-bottom:7px;font-weight:800}
+header p{margin:3px 0 0;font-size:13px;font-weight:700;color:#7f1d1d}
+.logoMark{display:inline-flex;background:#dc2626;color:#facc15;padding:4px 12px;border-radius:8px;margin-bottom:7px;font-weight:900;border:2px solid #991b1b}
 main{max-width:650px;margin:auto;padding:14px}
-.card{background:white;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #0000000b;border:1px solid #eee}
-h2{font-size:18px;margin:0 0 13px}
+.card{background:white;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #0000000b;border:1px solid #f5df9a}
+h2{font-size:18px;margin:0 0 13px;color:#b91c1c}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;background:#fff;outline:none}
-input:focus,select:focus{border-color:#eab308}
+input,select{width:100%;padding:12px;border:1px solid #ead9b0;border-radius:10px;background:#fff;outline:none}
+input:focus,select:focus{border-color:#dc2626}
 button{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer}
-.primary{background:#facc15;color:#171717;width:100%;margin-top:14px;border:1px solid #eab308}
+.primary{background:#dc2626;color:#fff;width:100%;margin-top:14px;border:1px solid #b91c1c}
 .primary:disabled{opacity:.55}
-.secondary{background:#f1f1f1;color:#333}
+.secondary{background:#facc15;color:#991b1b;border:1px solid #eab308}
 .small{font-size:12px;color:#777}
 .hidden{display:none!important}
 .notice{padding:12px;border-radius:10px;background:#fff4d6;color:#805500;font-size:13px;margin:10px 0}
 .success{background:#e5f8e9;color:#176b2c}
 .error{background:#ffe8e8;color:#a30000}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{flex:1;background:#eee}
-.tabs button.active{background:#171717;color:#facc15}
+.tabs button{flex:1;background:#fff3c4;color:#991b1b}
+.tabs button.active{background:#dc2626;color:#ffdf48}
 #map{height:260px;border-radius:12px;margin-top:10px;z-index:1}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}
-.request{border:1px solid #eee;padding:13px;border-radius:12px;margin:10px 0}
-.request h3{margin:0 0 8px;font-size:16px}
+.request{border:1px solid #f5df9a;padding:13px;border-radius:12px;margin:10px 0;background:#fffdf5}
+.request h3{margin:0 0 8px;font-size:16px;color:#b91c1c}
 .request p{margin:4px 0;font-size:13px}
-.pill{display:inline-block;background:#fef3c7;color:#854d0e;padding:4px 9px;border-radius:20px;font-size:11px}
-footer{text-align:center;color:#888;font-size:11px;padding:18px}
+.pill{display:inline-block;background:#fee2e2;color:#b91c1c;padding:4px 9px;border-radius:20px;font-size:11px}
+footer{text-align:center;color:#999;font-size:11px;padding:18px}
 #authBox{margin-top:25px}
 #authBox h2{text-align:center}
 #message{font-size:13px;margin-top:10px}
-.price{font-size:20px;font-weight:800;color:#a16207;margin-top:8px}
+.price{font-size:20px;font-weight:800;color:#dc2626;margin-top:8px}
 .payment-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.payment-option{border:2px solid #eee;border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;background:white}
-.payment-option.selected{border-color:#eab308;background:#fffbeb}
+.payment-option{border:2px solid #f1e5c7;border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;background:white;margin:0;transition:.15s}
+.payment-option.selected{border-color:#dc2626;background:#fff8df;box-shadow:0 0 0 1px #dc2626}
 .payment-option input{display:none}
-.pay-logo{height:38px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;border-radius:8px;margin-bottom:5px}
-.pay-cash{background:#e5e7eb;color:#333}
-.pay-omt{background:#171717;color:#facc15}
-.pay-wish{background:#e0e7ff;color:#3730a3}
-.payment-option span{font-size:12px;font-weight:800}
+.pay-logo{height:42px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;border-radius:8px;margin-bottom:6px;direction:ltr}
+.pay-cash{background:#facc15;color:#991b1b;border:1px solid #eab308}
+.pay-omt{background:#dc2626;color:#ffdf48;border:1px solid #b91c1c;letter-spacing:1px}
+.pay-wish{background:#dc2626;color:white;border:1px solid #991b1b;font-size:21px;font-style:italic;letter-spacing:-1px}
+.payment-option span{font-size:12px;font-weight:800;color:#7f1d1d}
+a{color:#dc2626;font-weight:700}
 </style>
 </head>
 <body>
@@ -245,8 +246,6 @@ function normalizePhone(value){
   return '+961'+digits;
 }
 
-/* تحويل الرقم إلى معرّف داخلي لـ Supabase.
-   لا يتم إرسال رسالة إلى هذا العنوان. */
 function phoneToInternalEmail(phone){
   return phone.replace(/\D/g,'')+'@wenelvan.app';
 }
