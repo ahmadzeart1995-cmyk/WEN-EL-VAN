@@ -616,6 +616,14 @@ loadRoutes();
 updateDriverCount();
 loadMyRequest();
 setTimeout(()=>map.invalidateSize(),300);
+
+// تحديث حالة طلب الراكب تلقائياً كل 10 ثوانٍ
+setInterval(()=>{
+ if(!$('passenger-section').classList.contains('hidden')){
+  loadMyRequest();
+ }
+},10000);
+
 </script>
 </body>
 </html>
