@@ -145,7 +145,6 @@ async function adminDeleteAccount(){const id=el('adminDeleteUserId').value.trim(
 async function callDeleteAccount(payload){try{const {data:{session}}=await db.auth.getSession();const res=await fetch(SUPABASE_URL+'/functions/v1/delete-account',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify(payload)});const result=await res.json();if(!res.ok)throw new Error(result.error||'فشل حذف الحساب');alert('تم حذف الحساب.');if(!payload.user_id)await logout();else{el('adminDeleteUserId').value='';await loadAdminDrivers()}}catch(e){alert('لم يتم الحذف: '+e.message+' — تأكد من نشر وظيفة delete-account وإعداد أسرارها.')}}
 db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){stopPolling();currentUser=null;currentProfile=null;showAuth()}});
 (async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session)await handleSession(data.session);else showAuth()})();
-</script> 
 </script>
 </body>
 </html>
