@@ -145,4 +145,246 @@ async function adminDeleteAccount(){const id=el('adminDeleteUserId').value.trim(
 async function callDeleteAccount(payload){try{const {data:{session}}=await db.auth.getSession();const res=await fetch(SUPABASE_URL+'/functions/v1/delete-account',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify(payload)});const result=await res.json();if(!res.ok)throw new Error(result.error||'فشل حذف الحساب');alert('تم حذف الحساب.');if(!payload.user_id)await logout();else{el('adminDeleteUserId').value='';await loadAdminDrivers()}}catch(e){alert('لم يتم الحذف: '+e.message+' — تأكد من نشر وظيفة delete-account وإعداد أسرارها.')}}
 db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){stopPolling();currentUser=null;currentProfile=null;showAuth()}});
 (async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session)await handleSession(data.session);else showAuth()})();
-</script></body></html>
+</script> 
+<style>
+.language-switch{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin:10px auto;
+}
+.language-switch button{
+  width:auto;
+  padding:7px 14px;
+  border:1px solid #eab308;
+  border-radius:9px;
+  background:#facc15;
+  color:#991b1b;
+  font-size:13px;
+  font-weight:800;
+}
+.language-switch button.active{
+  background:#b91c1c;
+  color:white;
+  border-color:#991b1b;
+}
+</style>
+
+<div class="language-switch" id="languageSwitch">
+  <button type="button" id="langAr" onclick="setAppLanguage('ar')">🇱🇧 عربي</button>
+  <button type="button" id="langEn" onclick="setAppLanguage('en')">🇬🇧 English</button>
+</div>
+
+<script>
+(function(){
+  const translations = {
+    "وين الفان":"Where Is The Van",
+    "خدمة الفانات في لبنان":"Van Service in Lebanon",
+    "أهلاً في WEN EL VAN":"Welcome to WEN EL VAN",
+    "سجّل برقم موبايلك وكلمة السر.":"Sign in with your mobile number and password.",
+    "تسجيل الدخول":"Log In",
+    "حساب جديد":"Create Account",
+    "إنشاء الحساب":"Create Account",
+    "نوع الحساب":"Account Type",
+    "راكب":"Passenger",
+    "سائق فان":"Van Driver",
+    "رقم الموبايل اللبناني":"Lebanese Mobile Number",
+    "مثلاً 76 370 695":"Example: 76 370 695",
+    "كلمة السر":"Password",
+    "6 أحرف على الأقل":"At least 6 characters",
+    "التسجيل حالياً من دون رمز SMS.":"Registration currently does not require an SMS code.",
+    "يجب إدخال رقم صحيح تملكه.":"Enter a valid phone number that you own.",
+    "طلب تسجيل السائق قيد المراجعة":"Driver Registration Pending",
+    "تم إنشاء حسابك. لا يمكنك مشاهدة طلبات الركاب قبل موافقة الإدارة.":"Your account has been created. You cannot view passenger requests until approved by the administration.",
+    "بعد الموافقة، سجّل الدخول مجدداً للوصول إلى قسم السائق.":"After approval, log in again to access the driver section.",
+    "تسجيل الخروج":"Log Out",
+    "تم رفض طلب تسجيل السائق":"Driver Registration Rejected",
+    "لم تتم الموافقة على حسابك كسائق. يرجى التواصل مع إدارة التطبيق.":"Your driver account was not approved. Please contact the app administration.",
+    "أهلاً بك":"Welcome",
+    "مدير التطبيق":"App Administrator",
+    "حساب سائق":"Driver Account",
+    "حساب راكب":"Passenger Account",
+    "خروج":"Log Out",
+    "الإشعارات":"Notifications",
+    "الدعم":"Support",
+    "تفعيل إشعارات الهاتف":"Enable Phone Notifications",
+    "لا توجد إشعارات.":"No notifications.",
+    "مركز الدعم":"Support Center",
+    "اكتب رسالتك للإدارة":"Write a message to the administration",
+    "كيف يمكننا مساعدتك؟":"How can we help you?",
+    "إرسال الرسالة":"Send Message",
+    "لوحة إدارة التطبيق":"App Admin Panel",
+    "طلبات تسجيل السائقين بانتظار مراجعتك.":"Driver registration requests awaiting your review.",
+    "تحديث طلبات السائقين":"Refresh Driver Requests",
+    "إدارة الحسابات":"Account Management",
+    "معرّف حساب المستخدم لحذفه":"User ID to delete",
+    "حذف الحساب نهائياً":"Delete Account Permanently",
+    "الحذف نهائي ويحتاج صلاحية خادم آمنة.":"Deletion is permanent and requires secure server authorization.",
+    "طلب مشوار جديد":"Request a New Ride",
+    "المسار":"Route",
+    "جارٍ تحميل المسارات...":"Loading routes...",
+    "منطقة الانطلاق":"Pickup Location",
+    "مثلاً: جدرا - الطريق العام":"Example: Jadra - Main Road",
+    "الوجهة":"Destination",
+    "مثلاً: كولا - بيروت":"Example: Cola - Beirut",
+    "عدد الركاب":"Number of Passengers",
+    "موعد الانطلاق":"Departure Time",
+    "الآن":"Now",
+    "بعد 15 دقيقة":"In 15 minutes",
+    "بعد 30 دقيقة":"In 30 minutes",
+    "بعد ساعة":"In one hour",
+    "طريقة الدفع":"Payment Method",
+    "نقداً":"Cash",
+    "العملة":"Currency",
+    "دولار ($)":"US Dollar ($)",
+    "ليرة لبنانية (ل.ل)":"Lebanese Pound (LBP)",
+    "السعر التقديري للشخص الواحد.":"Estimated price per person.",
+    "السعر النهائي يتأكد مع السائق.":"The final price is confirmed with the driver.",
+    "موقعك على الخريطة":"Your Location on the Map",
+    "تحديد موقعي GPS":"Find My Location (GPS)",
+    "يمكنك الضغط على الخريطة لتحديد نقطة الانطلاق.":"Tap the map to select your pickup point.",
+    "إرسال طلب الفان":"Send Van Request",
+    "طلبك الحالي":"Your Current Request",
+    "لا يوجد طلب حالي.":"There is no current request.",
+    "طلبات الركاب الحالية":"Current Passenger Requests",
+    "الطلبات تتحدّث تلقائياً عند وجود اتصال بالإنترنت.":"Requests refresh automatically when connected to the internet.",
+    "للإشعارات بالخلفية يلزم إعداد Firebase والخادم.":"Background notifications require Firebase and server setup.",
+    "تحديث الطلبات":"Refresh Requests",
+    "تفعيل التنبيهات":"Enable Notifications",
+    "حذف حسابي":"Delete My Account",
+    "سيؤدي ذلك إلى حذف حسابك وبياناته المرتبطة نهائياً. لا يمكن التراجع.":"This will permanently delete your account and related data. This cannot be undone.",
+    "قبول":"Accept",
+    "رفض":"Reject",
+    "طلب تسجيل سائق":"Driver Registration Request",
+    "الموبايل:":"Mobile:",
+    "ليس لديك صلاحية.":"You do not have permission.",
+    "قبول السائق؟":"Approve this driver?",
+    "رفض السائق؟":"Reject this driver?",
+    "لا توجد طلبات جديدة.":"No new requests.",
+    "اختر المسار":"Select a route",
+    "تعذّر تحميل المسارات":"Could not load routes",
+    "مسار":"Route",
+    "قيد المراجعة":"Pending Review",
+    "تم إرسال طلبك بنجاح!":"Your request was sent successfully!",
+    "بانتظار سائق":"Waiting for a driver",
+    "تم قبول الطلب":"Request accepted",
+    "اكتمل المشوار":"Ride completed",
+    "ملغي":"Cancelled",
+    "كاش نقداً":"Cash",
+    "غير محدد":"Not specified",
+    "الركاب:":"Passengers:",
+    "عدد الركاب:":"Number of passengers:",
+    "الموعد:":"Departure:",
+    "السعر:":"Price:",
+    "الدفع:":"Payment:",
+    "الحالة:":"Status:",
+    "إلغاء الطلب":"Cancel Request",
+    "قبول الطلب":"Accept Request",
+    "إنهاء المشوار":"Complete Ride",
+    "قبله سائق آخر":"Accepted by another driver",
+    "فتح موقع الراكب على الخريطة":"Open passenger location on map",
+    "لا توجد طلبات حالياً.":"No current requests.",
+    "تحديد كمقروء":"Mark as Read",
+    "مقروء":"Read",
+    "لا توجد إشعارات بعد.":"No notifications yet.",
+    "الإدارة":"Administration",
+    "أنت":"You",
+    "لا توجد رسائل بعد.":"No messages yet.",
+    "اكتب رسالتك أولاً.":"Please write your message first.",
+    "تم إرسال رسالتك للإدارة.":"Your message was sent to the administration.",
+    "تم السماح بالتنبيهات.":"Notifications permission granted.",
+    "لم يتم السماح بالتنبيهات.":"Notifications permission was not granted.",
+    "التنبيهات غير مدعومة.":"Notifications are not supported.",
+    "هل أنت متأكد؟ سيتم حذف حسابك نهائياً ولا يمكن استرجاعه.":"Are you sure? Your account will be permanently deleted and cannot be recovered.",
+    "حذف هذا الحساب نهائياً؟":"Permanently delete this account?",
+    "أدخل معرّف الحساب.":"Enter the account ID.",
+    "أدخل منطقة الانطلاق والوجهة.":"Enter your pickup location and destination.",
+    "تم تحديد موقعك.":"Your location has been detected.",
+    "تعذّر تحديد الموقع.":"Could not detect your location.",
+    "جهازك لا يدعم تحديد الموقع.":"Your device does not support location services.",
+    "جارٍ إرسال الطلب...":"Sending your request...",
+    "لحظة، جارٍ تنفيذ العملية...":"Please wait, processing...",
+    "حدث خطأ.":"An error occurred.",
+    "تم السماح بإشعارات هذا المتصفح. لإشعارات التطبيق المغلق أكمل إعداد Firebase.":"Browser notifications are enabled. Firebase setup is required for notifications when the app is closed.",
+    "إلغاء الطلب؟":"Cancel this request?"
+  };
+
+  const keys = Object.keys(translations).sort((a,b)=>b.length-a.length);
+  const originals = new WeakMap();
+  let currentLang = localStorage.getItem("wen_language") || "ar";
+
+  function translateText(value, lang){
+    if(lang === "ar") return value;
+    let result = value;
+    keys.forEach(key=>{
+      result = result.split(key).join(translations[key]);
+    });
+    return result;
+  }
+
+  function rememberAndTranslate(node){
+    if(node.nodeType === Node.TEXT_NODE){
+      if(!originals.has(node)) originals.set(node,node.nodeValue);
+      node.nodeValue = translateText(originals.get(node),currentLang);
+      return;
+    }
+    if(node.nodeType !== Node.ELEMENT_NODE) return;
+    if(node.matches("script,style")) return;
+
+    ["placeholder","title"].forEach(attr=>{
+      if(node.hasAttribute(attr)){
+        const originalAttr = "data-original-"+attr;
+        if(!node.hasAttribute(originalAttr)){
+          node.setAttribute(originalAttr,node.getAttribute(attr));
+        }
+        node.setAttribute(attr,translateText(node.getAttribute(originalAttr),currentLang));
+      }
+    });
+
+    node.childNodes.forEach(rememberAndTranslate);
+  }
+
+  window.setAppLanguage = function(lang){
+    currentLang = lang === "en" ? "en" : "ar";
+    localStorage.setItem("wen_language",currentLang);
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+    document.body.dir = document.documentElement.dir;
+
+    document.getElementById("langAr").classList.toggle("active",currentLang==="ar");
+    document.getElementById("langEn").classList.toggle("active",currentLang==="en");
+
+    rememberAndTranslate(document.body);
+  };
+
+  const observer = new MutationObserver(records=>{
+    records.forEach(record=>{
+      record.addedNodes.forEach(rememberAndTranslate);
+      if(record.type === "attributes") rememberAndTranslate(record.target);
+    });
+  });
+
+  observer.observe(document.body,{
+    childList:true,
+    subtree:true,
+    attributes:true,
+    attributeFilter:["placeholder","title"]
+  });
+
+  const oldAlert = window.alert;
+  window.alert = function(message){
+    oldAlert(translateText(String(message),currentLang));
+  };
+
+  const oldConfirm = window.confirm;
+  window.confirm = function(message){
+    return oldConfirm(translateText(String(message),currentLang));
+  };
+
+  window.addEventListener("DOMContentLoaded",()=>window.setAppLanguage(currentLang));
+  window.setAppLanguage(currentLang);
+})();
+</script>
+
+</body>
+</html>
