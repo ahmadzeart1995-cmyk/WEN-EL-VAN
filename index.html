@@ -146,6 +146,7 @@ async function callDeleteAccount(payload){try{const {data:{session}}=await db.au
 db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){stopPolling();currentUser=null;currentProfile=null;showAuth()}});
 (async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session)await handleSession(data.session);else showAuth()})();
 </script> 
+  
 <style>
 .language-switch{
   display:flex;
@@ -385,6 +386,5 @@ db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){stopPolling
   window.setAppLanguage(currentLang);
 })();
 </script>
-
 </body>
 </html>
